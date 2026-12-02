@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 area,crime_type,crime_date
 Ukkadam,Harassment,2026-11-10
 Ukkadam,Assault,2026-10-22
@@ -21,4 +22,29 @@ RS Puram,Theft,2026-08-08
 RS Puram,Harassment,2026-04-17
 Race Course,Theft,2026-09-27
 Race Course,Harassment,2026-03-09
+=======
+area,crime_type,crime_date
+Ukkadam,Harassment,2026-11-10
+Ukkadam,Assault,2026-10-22
+Ukkadam,Stalking,2026-11-02
+Ukkadam,Theft,2026-09-15
+Ukkadam,Sexual offence,2026-10-05
+Ukkadam,Harassment,2026-08-20
+Gandhipuram,Harassment,2026-11-15
+Gandhipuram,Theft,2026-10-30
+Gandhipuram,Stalking,2026-09-12
+Gandhipuram,Harassment,2026-07-18
+Gandhipuram,Assault,2026-06-25
+Singanallur,Theft,2026-11-01
+Singanallur,Harassment,2026-10-12
+Singanallur,Assault,2026-08-30
+Singanallur,Stalking,2026-05-14
+Peelamedu,Theft,2026-10-19
+Peelamedu,Harassment,2026-09-03
+Peelamedu,Theft,2026-06-11
+RS Puram,Theft,2026-08-08
+RS Puram,Harassment,2026-04-17
+Race Course,Theft,2026-09-27
+Race Course,Harassment,2026-03-09
+>>>>>>> deac248706674ccfccc057db35cef530ad79f44a
 Saibaba Colony,Theft,2026-05-21
