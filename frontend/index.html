@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 <!DOCTYPE html>
 <html>
 <head>
@@ -526,7 +525,6 @@
     // 9. EMERGENCY SOS
     // =====================================================
 
-    // Emergency contact: saved in this browser
     try {
       contactBox.value = localStorage.getItem("safeher_contact") || "";
     } catch (e) {}
@@ -538,7 +536,7 @@
     });
 
     function getContactNumber() {
-      return contactBox.value.replace(/\D/g, "");   // keep digits only
+      return contactBox.value.replace(/\D/g, "");
     }
 
     let sosTimer = null;
@@ -554,6 +552,7 @@
         countEl.innerText = seconds;
         if (seconds <= 0) {
           clearInterval(sosTimer);
+          sosTimer = null;
           overlay.style.display = "none";
           sendSOS();
         }
@@ -562,746 +561,78 @@
 
     function cancelSOS() {
       clearInterval(sosTimer);
+      sosTimer = null;
       overlay.style.display = "none";
       sosResult.innerText = "SOS cancelled.";
     }
 
+    function callContact() {
+      const number = getContactNumber();
+      if (!number) {
+        sosResult.innerHTML += "<br><span style='color:red'>No contact number saved!</span>";
+        return;
+      }
+      window.location.href = "tel:+" + number;
+    }
+
     async function sendSOS() {
       sosResult.innerText = "Getting your location...";
-
-      let loc;
-      try {
-        loc = await getLocation();
-      } catch (error) {
-        sosResult.innerHTML =
-          "Could not get your location. Allow location access in the browser, " +
-          "or call for help now:<br>" +
-          '<a class="linkbtn" style="background:#d32f2f" href="tel:112">Call 112</a>';
-        return;
-      }
-
-      // Save the SOS in the database (even if this fails, the buttons still show)
-      try {
-        await fetch("/sos", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lat: loc.lat, lng: loc.lng, note: "" })
-        });
-      } catch (error) {}
-
-      // Show my location on the map
-      sosLayer.clearLayers();
-      L.circleMarker([loc.lat, loc.lng], {
-        radius: 10, color: "white", weight: 3, fillColor: "#d32f2f", fillOpacity: 1
-      }).addTo(sosLayer).bindPopup("SOS location").openPopup();
-      map.setView([loc.lat, loc.lng], 16);
-
-      const mapsLink = "https://www.google.com/maps?q=" + loc.lat + "," + loc.lng;
-      const message = "EMERGENCY! I need help. My live location: " + mapsLink;
       const number = getContactNumber();
 
-      const whatsapp = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
-      const sms = "sms:" + (number ? "+" + number : "") + "?body=" + encodeURIComponent(message);
-
-      sosResult.innerHTML =
-        "<b>SOS ready. Tap a button to send it:</b><br>" +
-        '<a class="linkbtn" style="background:#25d366" target="_blank" href="' + whatsapp + '">WhatsApp</a>' +
-        '<a class="linkbtn" style="background:#1976d2" href="' + sms + '">SMS</a>' +
-        '<a class="linkbtn" style="background:#d32f2f" href="tel:112">Call 112</a>' +
-        (number ? "" : '<br><span class="small">Tip: save a contact number above to message them directly.</span>');
-    }
-
-    // =====================================================
-    // 10. LIVE LOCATION SHARING
-    // =====================================================
-    let shareId = null;
-    let watchId = null;
-    let lastSent = 0;
-
-    function toggleShare() {
-      if (shareId) {
-        stopShare();
-      } else {
-        startShare();
-      }
-    }
-
-    async function startShare() {
-      shareResult.innerText = "Getting your location...";
-
-      let loc;
+      let loc = null;
       try {
         loc = await getLocation();
-      } catch (error) {
-        shareResult.innerText = "Location permission denied. Click Allow in the browser prompt.";
-        return;
-      }
+      } catch (error) {}
 
-      try {
-        const response = await fetch("/share/start", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(loc)
-        });
-        const data = await response.json();
-        shareId = data.id;
-      } catch (error) {
-        shareResult.innerText = "Could not start sharing. Is the backend running?";
-        return;
-      }
-
-      shareBtn.innerText = "Stop sharing";
-      const link = location.origin + "/app/track.html?id=" + shareId;
-      const whatsapp = "https://wa.me/" + getContactNumber() + "?text=" +
-        encodeURIComponent("Follow my live location: " + link);
-
-      shareResult.innerHTML =
-        "<b>Sharing is on.</b> Send this link to someone you trust:<br>" +
-        '<a href="' + link + '" target="_blank">' + link + "</a><br>" +
-        '<a class="linkbtn" style="background:#25d366" target="_blank" href="' + whatsapp + '">Send on WhatsApp</a>';
-
-      // Send updated location every few seconds while the user moves
-      watchId = navigator.geolocation.watchPosition(
-        position => {
-          const now = Date.now();
-          if (now - lastSent < 4000) return;
-          lastSent = now;
-          fetch("/share/" + shareId + "/update", {
+      let message;
+      if (loc) {
+        try {
+          await fetch("/sos", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ lat: position.coords.latitude, lng: position.coords.longitude })
-          }).catch(() => {});
-        },
-        () => {},
-        { enableHighAccuracy: true }
-      );
-    }
-
-    function stopShare() {
-      if (watchId !== null) {
-        navigator.geolocation.clearWatch(watchId);
-        watchId = null;
-      }
-      if (shareId) {
-        fetch("/share/" + shareId + "/stop", { method: "POST" }).catch(() => {});
-      }
-      shareId = null;
-      shareBtn.innerText = "Share live location";
-      shareResult.innerText = "Sharing stopped.";
-    }
-  </script>
-</body>
-=======
-<!DOCTYPE html>
-<html>
-<head>
-  <title>SAFEHER</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <style>
-    body { margin: 0; font-family: sans-serif; }
-    #map { height: 100vh; }
-    .emoji-icon { font-size: 22px; text-align: center; }
-    #panel {
-      position: absolute; top: 10px; left: 60px; z-index: 1000;
-      background: white; padding: 12px; border-radius: 10px;
-      width: 290px; font-size: 13px; box-shadow: 0 1px 6px rgba(0,0,0,0.3);
-      max-height: calc(100vh - 40px); overflow-y: auto;
-    }
-    #panel input[type="text"] {
-      width: 100%; box-sizing: border-box; padding: 8px;
-      margin-bottom: 6px; border: 1px solid #bbb; border-radius: 6px;
-    }
-    .row { display: flex; gap: 6px; }
-    button {
-      padding: 6px 10px; cursor: pointer; border: 1px solid #999;
-      background: #f4f4f4; border-radius: 6px;
-    }
-    button.main { background: #4a1d5c; color: white; border-color: #4a1d5c; flex: 1; }
-    button.sos {
-      background: #d32f2f; color: white; border-color: #b71c1c;
-      font-weight: bold; font-size: 16px; padding: 10px 18px;
-    }
-    #info { margin-top: 8px; line-height: 1.5; }
-    .section { margin-top: 10px; padding-top: 8px; border-top: 1px solid #ddd; line-height: 1.8; }
-    .section label { display: block; cursor: pointer; }
-    .small { color: #666; font-size: 12px; }
-    #sosResult, #shareResult { margin-top: 8px; line-height: 1.7; word-break: break-word; }
-    .linkbtn {
-      display: inline-block; padding: 6px 10px; margin: 2px 4px 2px 0;
-      border-radius: 6px; color: white; text-decoration: none; font-size: 13px;
-    }
-    #sosOverlay {
-      display: none; position: fixed; inset: 0; z-index: 3000;
-      background: rgba(0,0,0,0.6); align-items: center; justify-content: center;
-    }
-    #sosOverlay .box {
-      background: white; padding: 24px 32px; border-radius: 12px;
-      text-align: center; max-width: 320px;
-    }
-    #sosOverlay h2 { margin-top: 0; color: #d32f2f; }
-    #count { font-size: 40px; display: block; margin: 8px 0; }
-  </style>
-</head>
-<body>
-  <div id="sosOverlay">
-    <div class="box">
-      <h2>Sending SOS</h2>
-      <span id="count">5</span>
-      <p>Your location will be prepared for your emergency contact.</p>
-      <button onclick="cancelSOS()">Cancel</button>
-    </div>
-  </div>
-
-  <div id="panel">
-    <b>SAFEHER</b><br><br>
-    <input type="text" id="fromBox" placeholder="From (example: Saibaba Colony)" />
-    <input type="text" id="toBox" placeholder="To (example: Singanallur)" />
-    <div class="row">
-      <button class="main" onclick="go()">Search</button>
-      <button onclick="swapPlaces()" title="Swap">⇅</button>
-      <button onclick="useMyLocation()" title="My location">📍</button>
-      <button onclick="shareLink()" title="Share">Share</button>
-    </div>
-    <div id="info">Type a starting point and a destination, then click Search.<br><small>Example: Saibaba Colony to Singanallur</small></div>
-
-    <div class="section">
-      <b>Emergency</b>
-      <input type="text" id="contactBox" placeholder="Contact number with country code (919876543210)" />
-      <div class="small">Saved automatically on this device.</div>
-      <div class="row" style="margin-top:8px;">
-        <button class="sos" onclick="startSOS()">SOS</button>
-        <button id="shareBtn" onclick="toggleShare()" style="flex:1;">Share live location</button>
-      </div>
-      <div id="sosResult"></div>
-      <div id="shareResult"></div>
-    </div>
-
-    <div class="section">
-      <b>Map layers</b>
-      <label><input type="checkbox" id="chkSafety" checked /> Safety zones</label>
-      <label><input type="checkbox" id="chkPolice" /> 🚓 Police stations</label>
-      <label><input type="checkbox" id="chkHospital" /> 🏥 Hospitals</label>
-      <div id="layerStatus" class="small"></div>
-    </div>
-  </div>
-  <div id="map"></div>
-
-  <script>
-    // ---------- Map setup ----------
-    const map = L.map("map").setView([11.0168, 76.9558], 12);
-
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: "&copy; OpenStreetMap contributors"
-    }).addTo(map);
-
-    L.DomEvent.disableClickPropagation(document.getElementById("panel"));
-
-    function getColor(score) {
-      if (score >= 67) return "green";
-      if (score >= 34) return "orange";
-      return "red";
-    }
-
-    // ---------- Layers ----------
-    const safetyLayer = L.layerGroup().addTo(map);
-    const policeLayer = L.layerGroup();
-    const hospitalLayer = L.layerGroup();
-    const routeLayer = L.layerGroup().addTo(map);
-    const nearbyLayer = L.layerGroup().addTo(map);
-    const sosLayer = L.layerGroup().addTo(map);
-
-    // ---------- Variables ----------
-    let areasData = [];
-    let myLocation = null;
-    let selectedPlace = null;
-    let placesPromise = null;
-
-    const fromBox = document.getElementById("fromBox");
-    const toBox = document.getElementById("toBox");
-    const info = document.getElementById("info");
-    const layerStatus = document.getElementById("layerStatus");
-    const contactBox = document.getElementById("contactBox");
-    const sosResult = document.getElementById("sosResult");
-    const shareResult = document.getElementById("shareResult");
-    const shareBtn = document.getElementById("shareBtn");
-    const overlay = document.getElementById("sosOverlay");
-    const countEl = document.getElementById("count");
-
-    function sleep(ms) {
-      return new Promise(resolve => setTimeout(resolve, ms));
-    }
-
-    function makeIcon(emoji) {
-      return L.divIcon({ html: emoji, className: "emoji-icon", iconSize: [26, 26] });
-    }
-
-    // Get the user's current GPS location
-    function getLocation() {
-      return new Promise((resolve, reject) => {
-        if (!navigator.geolocation) {
-          reject(new Error("Location not supported"));
-          return;
-        }
-        navigator.geolocation.getCurrentPosition(
-          position => resolve({ lat: position.coords.latitude, lng: position.coords.longitude }),
-          error => reject(error),
-          { enableHighAccuracy: true, timeout: 10000 }
-        );
-      });
-    }
-
-    // ---------- 1. Safety zones (from backend) ----------
-    fetch("/areas")
-      .then(response => response.json())
-      .then(areas => {
-        areasData = areas;
-        areas.forEach(area => {
-          L.circle([area.lat, area.lng], {
-            radius: 1200,
-            color: getColor(area.score),
-            fillColor: getColor(area.score),
-            fillOpacity: 0.4
-          })
-          .addTo(safetyLayer)
-          .bindPopup("<b>" + area.name + "</b><br>Safety score: " + area.score + "<br>Reported crimes: " + area.crimes);
-        });
-        runFromUrl();
-      })
-      .catch(error => alert("Cannot reach the backend. Please start the server (uvicorn main:app --reload)."));
-
-    // ---------- 2. Police and hospital checkboxes ----------
-    function loadPlaces() {
-      if (placesPromise) return placesPromise;
-
-      layerStatus.innerText = "Loading police and hospital data...";
-      const bbox = "10.85,76.85,11.15,77.15";
-      const query =
-        "[out:json][timeout:25];(" +
-        'nwr["amenity"="police"](' + bbox + ");" +
-        'nwr["amenity"="hospital"](' + bbox + ");" +
-        ");out center;";
-
-      placesPromise = fetch("https://overpass-api.de/api/interpreter", {
-        method: "POST",
-        body: "data=" + encodeURIComponent(query)
-      })
-        .then(response => response.json())
-        .then(data => {
-          let police = 0;
-          let hospitals = 0;
-
-          data.elements.forEach(place => {
-            const lat = place.lat || (place.center && place.center.lat);
-            const lng = place.lon || (place.center && place.center.lon);
-            if (!lat || !lng) return;
-
-            const name = (place.tags && place.tags.name) || "Unnamed";
-
-            if (place.tags.amenity === "police") {
-              L.marker([lat, lng], { icon: makeIcon("🚓") })
-                .addTo(policeLayer)
-                .bindPopup("<b>" + name + "</b><br>Police station");
-              police++;
-            } else {
-              L.marker([lat, lng], { icon: makeIcon("🏥") })
-                .addTo(hospitalLayer)
-                .bindPopup("<b>" + name + "</b><br>Hospital");
-              hospitals++;
-            }
+            body: JSON.stringify({ lat: loc.lat, lng: loc.lng, note: "" })
           });
+        } catch (error) {}
 
-          layerStatus.innerText = police + " police stations, " + hospitals + " hospitals";
-        })
-        .catch(error => {
-          placesPromise = null;
-          layerStatus.innerText = "Could not load data. Wait a minute and tick the box again.";
-        });
+        sosLayer.clearLayers();
+        L.circleMarker([loc.lat, loc.lng], {
+          radius: 10, color: "white", weight: 3, fillColor: "#d32f2f", fillOpacity: 1
+        }).addTo(sosLayer).bindPopup("SOS location").openPopup();
+        map.setView([loc.lat, loc.lng], 16);
 
-      return placesPromise;
-    }
-
-    function setupCheckbox(checkboxId, layer, needsPlaces) {
-      document.getElementById(checkboxId).addEventListener("change", function () {
-        if (this.checked) {
-          map.addLayer(layer);
-          if (needsPlaces) loadPlaces();
-        } else {
-          map.removeLayer(layer);
-        }
-      });
-    }
-
-    setupCheckbox("chkSafety", safetyLayer, false);
-    setupCheckbox("chkPolice", policeLayer, true);
-    setupCheckbox("chkHospital", hospitalLayer, true);
-
-    // ---------- 3. Place search (Nominatim) ----------
-    async function geocode(text) {
-      const url =
-        "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=" +
-        encodeURIComponent(text);
-      const response = await fetch(url);
-      const data = await response.json();
-      if (data.length === 0) return null;
-      return {
-        lat: parseFloat(data[0].lat),
-        lng: parseFloat(data[0].lon),
-        name: data[0].display_name
-      };
-    }
-
-    async function getPoint(text) {
-      if (text.trim() === "My location" && myLocation) {
-        return { lat: myLocation.lat, lng: myLocation.lng, name: "My location" };
-      }
-      return await geocode(text);
-    }
-
-    // ---------- 4. Search buttons ----------
-    function swapPlaces() {
-      const temp = fromBox.value;
-      fromBox.value = toBox.value;
-      toBox.value = temp;
-    }
-
-    function useMyLocation() {
-      info.innerText = "Finding your location...";
-      getLocation()
-        .then(loc => {
-          myLocation = loc;
-          fromBox.value = "My location";
-          map.setView([loc.lat, loc.lng], 14);
-          info.innerText = "Starting point set to your location. Now type a destination.";
-        })
-        .catch(() => {
-          info.innerText = "Location permission denied. Click Allow in the browser prompt.";
-        });
-    }
-
-    function shareLink() {
-      if (!toBox.value.trim()) {
-        info.innerText = "Type a destination first, then click Share.";
-        return;
-      }
-      let link = location.origin + location.pathname + "?to=" + encodeURIComponent(toBox.value.trim());
-      const fromText = fromBox.value.trim();
-      if (fromText && fromText !== "My location") {
-        link += "&from=" + encodeURIComponent(fromText);
-      }
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(link).then(
-          () => { info.innerHTML = "Link copied:<br><small>" + link + "</small>"; },
-          () => { prompt("Copy this link:", link); }
-        );
+        const mapsLink = "https://www.google.com/maps?q=" + loc.lat + "," + loc.lng;
+        message = "EMERGENCY! I need help. My live location: " + mapsLink;
       } else {
-        prompt("Copy this link:", link);
+        message = "EMERGENCY! I need help. I could not share my exact location.";
       }
-    }
-
-    function askFrom() {
-      map.closePopup();
-      fromBox.focus();
-      info.innerText = "Type a starting point and click Search.";
-    }
-
-    async function go() {
-      const fromText = fromBox.value.trim();
-      const toText = toBox.value.trim();
-
-      if (!toText) {
-        info.innerText = "Please type a destination.";
-        return;
-      }
-      if (!fromText) {
-        await searchPlace(toText);
-      } else {
-        await showDirections(fromText, toText);
-      }
-    }
-
-    // ---------- 5. Search a single place ----------
-    async function searchPlace(text) {
-      info.innerText = "Searching...";
-      routeLayer.clearLayers();
-      nearbyLayer.clearLayers();
-
-      const place = await geocode(text);
-      if (!place) {
-        info.innerText = "Place not found. Check the spelling.";
-        return;
-      }
-      selectedPlace = place;
-      map.setView([place.lat, place.lng], 14);
-
-      const card =
-        "<b>" + place.name.split(",")[0] + "</b><br>" +
-        "<small>" + place.name + "</small><br><br>" +
-        "<button onclick=\"askFrom()\">Directions</button> " +
-        "<button onclick=\"nearby('police')\">Police</button> " +
-        "<button onclick=\"nearby('hospital')\">Hospital</button> " +
-        "<button onclick=\"shareLink()\">Share</button>";
-
-      L.marker([place.lat, place.lng]).addTo(routeLayer).bindPopup(card).openPopup();
-      info.innerText = "Place found. Use the popup for directions, nearby help and sharing.";
-    }
-
-    // ---------- 6. Nearby police / hospital (within 3 km) ----------
-    async function nearby(type) {
-      if (!selectedPlace) return;
-      info.innerText = "Searching nearby " + type + " ...";
-      nearbyLayer.clearLayers();
-
-      const query =
-        '[out:json][timeout:25];nwr["amenity"="' + type + '"](around:3000,' +
-        selectedPlace.lat + "," + selectedPlace.lng + ");out center;";
-
-      try {
-        const response = await fetch("https://overpass-api.de/api/interpreter", {
-          method: "POST",
-          body: "data=" + encodeURIComponent(query)
-        });
-        const data = await response.json();
-        const emoji = type === "police" ? "🚓" : "🏥";
-        let count = 0;
-
-        data.elements.forEach(place => {
-          const lat = place.lat || (place.center && place.center.lat);
-          const lng = place.lon || (place.center && place.center.lon);
-          if (!lat || !lng) return;
-          const name = (place.tags && place.tags.name) || "Unnamed";
-          L.marker([lat, lng], { icon: makeIcon(emoji) })
-            .addTo(nearbyLayer)
-            .bindPopup("<b>" + name + "</b><br>" + type);
-          count++;
-        });
-
-        info.innerText = "Found " + count + " " + type + " places within 3 km.";
-      } catch (error) {
-        info.innerText = "Could not load nearby places. Wait a minute and try again.";
-      }
-    }
-
-    // ---------- 7. Route risk ----------
-    function calculateRisk(points) {
-      const step = Math.max(1, Math.floor(points.length / 100));
-      let total = 0;
-      let count = 0;
-
-      for (let i = 0; i < points.length; i += step) {
-        areasData.forEach(area => {
-          const distance = map.distance(points[i], [area.lat, area.lng]);
-          if (distance < 1500) {
-            total += (100 - area.score) * (1 - distance / 1500);
-          }
-        });
-        count++;
-      }
-      return total / count;
-    }
-
-    function addPoint(place, color, label) {
-      L.circleMarker([place.lat, place.lng], {
-        radius: 9, color: "white", weight: 3, fillColor: color, fillOpacity: 1
-      })
-      .addTo(routeLayer)
-      .bindTooltip(label + ": " + place.name.split(",")[0], { permanent: true, direction: "top" });
-    }
-
-    // ---------- 8. Directions from A to B ----------
-    async function showDirections(fromText, toText) {
-      info.innerText = "Finding places...";
-      routeLayer.clearLayers();
-      nearbyLayer.clearLayers();
-
-      const a = await getPoint(fromText);
-      await sleep(1100);
-      const b = await geocode(toText);
-
-      if (!a || !b) {
-        info.innerText = "One of the places was not found. Check the spelling.";
-        return;
-      }
-
-      selectedPlace = b;
-      addPoint(a, "green", "From");
-      addPoint(b, "red", "To");
-      info.innerText = "Finding routes...";
-
-      const url =
-        "https://router.project-osrm.org/route/v1/driving/" +
-        a.lng + "," + a.lat + ";" + b.lng + "," + b.lat +
-        "?overview=full&geometries=geojson&alternatives=true";
-
-      try {
-        const response = await fetch(url);
-        const data = await response.json();
-
-        if (data.code !== "Ok") {
-          info.innerText = "No route found.";
-          return;
-        }
-
-        const routes = data.routes.map(route => {
-          const points = route.geometry.coordinates.map(c => [c[1], c[0]]);
-          return {
-            points: points,
-            km: route.distance / 1000,
-            minutes: route.duration / 60,
-            risk: calculateRisk(points)
-          };
-        });
-
-        const fastest = routes[0];
-        let safest = routes[0];
-        routes.forEach(r => {
-          if (r.risk < safest.risk) safest = r;
-        });
-
-        routes.forEach(r => {
-          if (r !== fastest && r !== safest) {
-            L.polyline(r.points, { color: "gray", weight: 3, opacity: 0.6 }).addTo(routeLayer);
-          }
-        });
-
-        const fastLine = L.polyline(fastest.points, { color: "blue", weight: 5, dashArray: "8 8" }).addTo(routeLayer);
-        if (safest !== fastest) {
-          L.polyline(safest.points, { color: "green", weight: 6 }).addTo(routeLayer);
-        }
-
-        map.fitBounds(fastLine.getBounds(), { padding: [50, 50] });
-
-        const maxRisk = Math.max(...routes.map(r => r.risk));
-        let text = "<b>Fastest route (blue)</b><br>" +
-          fastest.km.toFixed(1) + " km, " + formatTime(fastest.minutes);
-
-        if (maxRisk < 1) {
-          text += "<br><br>No safety data for this route. Crime data is currently available only for Coimbatore areas.";
-        } else {
-          text += "<br>Risk: " + fastest.risk.toFixed(1) + "<br><br>";
-          if (safest !== fastest) {
-            text += "<b>Safest route (green)</b><br>" +
-              safest.km.toFixed(1) + " km, " + formatTime(safest.minutes) +
-              "<br>Risk: " + safest.risk.toFixed(1);
-          } else {
-            text += "The fastest route is also the safest.";
-          }
-        }
-        info.innerHTML = text;
-      } catch (error) {
-        info.innerText = "Could not load the route. Check your internet connection.";
-      }
-    }
-
-    function formatTime(minutes) {
-      const m = Math.round(minutes);
-      if (m < 60) return m + " min";
-      return Math.floor(m / 60) + " hr " + (m % 60) + " min";
-    }
-
-    function runFromUrl() {
-      const params = new URLSearchParams(location.search);
-      if (params.get("to")) {
-        fromBox.value = params.get("from") || "";
-        toBox.value = params.get("to");
-        go();
-      }
-    }
-
-    [fromBox, toBox].forEach(box => {
-      box.addEventListener("keydown", event => {
-        if (event.key === "Enter") go();
-      });
-    });
-
-    // =====================================================
-    // 9. EMERGENCY SOS
-    // =====================================================
-
-    // Emergency contact: saved in this browser
-    try {
-      contactBox.value = localStorage.getItem("safeher_contact") || "";
-    } catch (e) {}
-
-    contactBox.addEventListener("input", () => {
-      try {
-        localStorage.setItem("safeher_contact", contactBox.value);
-      } catch (e) {}
-    });
-
-    function getContactNumber() {
-      return contactBox.value.replace(/\D/g, "");   // keep digits only
-    }
-
-    let sosTimer = null;
-
-    function startSOS() {
-      sosResult.innerHTML = "";
-      let seconds = 5;
-      countEl.innerText = seconds;
-      overlay.style.display = "flex";
-
-      sosTimer = setInterval(() => {
-        seconds--;
-        countEl.innerText = seconds;
-        if (seconds <= 0) {
-          clearInterval(sosTimer);
-          overlay.style.display = "none";
-          sendSOS();
-        }
-      }, 1000);
-    }
-
-    function cancelSOS() {
-      clearInterval(sosTimer);
-      overlay.style.display = "none";
-      sosResult.innerText = "SOS cancelled.";
-    }
-
-    async function sendSOS() {
-      sosResult.innerText = "Getting your location...";
-
-      let loc;
-      try {
-        loc = await getLocation();
-      } catch (error) {
-        sosResult.innerHTML =
-          "Could not get your location. Allow location access in the browser, " +
-          "or call for help now:<br>" +
-          '<a class="linkbtn" style="background:#d32f2f" href="tel:112">Call 112</a>';
-        return;
-      }
-
-      // Save the SOS in the database (even if this fails, the buttons still show)
-      try {
-        await fetch("/sos", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lat: loc.lat, lng: loc.lng, note: "" })
-        });
-      } catch (error) {}
-
-      // Show my location on the map
-      sosLayer.clearLayers();
-      L.circleMarker([loc.lat, loc.lng], {
-        radius: 10, color: "white", weight: 3, fillColor: "#d32f2f", fillOpacity: 1
-      }).addTo(sosLayer).bindPopup("SOS location").openPopup();
-      map.setView([loc.lat, loc.lng], 16);
-
-      const mapsLink = "https://www.google.com/maps?q=" + loc.lat + "," + loc.lng;
-      const message = "EMERGENCY! I need help. My live location: " + mapsLink;
-      const number = getContactNumber();
 
       const whatsapp = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
       const sms = "sms:" + (number ? "+" + number : "") + "?body=" + encodeURIComponent(message);
 
-      sosResult.innerHTML =
-        "<b>SOS ready. Tap a button to send it:</b><br>" +
+      let html = loc
+        ? "<b>SOS ready. Tap a button to send it:</b><br>"
+        : "<b>Could not get your location.</b> Allow location access in the browser. You can still send an alert:<br>";
+
+      html +=
         '<a class="linkbtn" style="background:#25d366" target="_blank" href="' + whatsapp + '">WhatsApp</a>' +
-        '<a class="linkbtn" style="background:#1976d2" href="' + sms + '">SMS</a>' +
-        '<a class="linkbtn" style="background:#d32f2f" href="tel:112">Call 112</a>' +
-        (number ? "" : '<br><span class="small">Tip: save a contact number above to message them directly.</span>');
+        '<a class="linkbtn" style="background:#1976d2" href="' + sms + '">SMS</a>';
+
+      if (number) {
+        html += '<a class="linkbtn" style="background:#2e7d32" href="tel:+' + number + '">Call contact</a>';
+      }
+      html += '<a class="linkbtn" style="background:#d32f2f" href="tel:112">Call 112</a>';
+
+      if (number) {
+        html += "<br><span class='small'>Calling your emergency contact...</span>";
+      } else {
+        html += "<br><span class='small'>Save a contact number above so SOS can call them.</span>";
+      }
+
+      sosResult.innerHTML = html;
+
+      if (number) {
+        setTimeout(callContact, 1500);
+      }
     }
 
     // =====================================================
@@ -1353,7 +684,6 @@
         '<a href="' + link + '" target="_blank">' + link + "</a><br>" +
         '<a class="linkbtn" style="background:#25d366" target="_blank" href="' + whatsapp + '">Send on WhatsApp</a>';
 
-      // Send updated location every few seconds while the user moves
       watchId = navigator.geolocation.watchPosition(
         position => {
           const now = Date.now();
@@ -1384,5 +714,4 @@
     }
   </script>
 </body>
->>>>>>> deac248706674ccfccc057db35cef530ad79f44a
 </html>
