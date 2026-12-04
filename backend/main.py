@@ -4,6 +4,7 @@ import secrets
 import sqlite3
 from datetime import date, datetime
 from typing import Optional
+import requests
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -127,43 +128,47 @@ def list_sos():
     conn.close()
     return [dict(row) for row in rows]
 
-def get_twilio_settings():
-    sid = os.environ.get("TWILIO_ACCOUNT_SID")
-    token = os.environ.get("TWILIO_AUTH_TOKEN")
-    number = os.environ.get("TWILIO_NUMBER")
-    if sid and token and number: return sid, token, number
-    return None
+# ---------- Fast2SMS SMS Function ----------
+def send_fast2sms(phone_number: str, message: str):
+    api_key = os.environ.get("FAST2SMS_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="Fast2SMS API Key not set")
+    
+    url = "https://www.fast2sms.com/dev/bulkV2"
+    payload = {
+        "route": "q",
+        "message": message,
+        "language": "english",
+        "flash": 0,
+        "numbers": phone_number,
+    }
+    headers = {
+        "authorization": api_key,
+    }
+    
+    try:
+        response = requests.post(url, data=payload, headers=headers)
+        response.raise_for_status()
+        return response.json()
+    except Exception as error:
+        raise HTTPException(status_code=500, detail=f"SMS failed: {str(error)}")
 
-@app.post("/sos/call")
-def sos_call(data: CallIn):
-    settings = get_twilio_settings()
-    if settings is None:
-        raise HTTPException(status_code=500, detail="Twilio is not set up")
-
+@app.post("/sos/sms")
+def sos_sms(data: CallIn):
     digits = "".join(ch for ch in data.to if ch.isdigit())
     if len(digits) < 10:
         raise HTTPException(status_code=400, detail="Invalid phone number")
-    to_number = "+" + digits
-
+    
     location_link = ""
     if data.lat is not None and data.lng is not None:
         location_link = f"https://maps.google.com/?q={data.lat},{data.lng}"
+    
+    message = f"EMERGENCY from SAFEHER! Your contact needs help. Live Location: {location_link if location_link else 'Not available'}"
+    
+    result = send_fast2sms(digits, message)
+    return {"status": "sms_sent", "response": result}
 
-    sms_message = f"EMERGENCY from SAFEHER! Your contact needs help. Live Location: {location_link if location_link else 'Not available'}"
-    call_message = "Emergency alert from SAFEHER. Your contact needs help right now. Please check your SMS for the live location and call them immediately."
-    twiml = "<Response><Say voice='alice' language='en-IN'>" + call_message + "</Say><Pause length='1'/><Say voice='alice' language='en-IN'>" + call_message + "</Say></Response>"
-
-    try:
-        from twilio.rest import Client
-        sid, token, number = settings
-        client = Client(sid, token)
-
-        sms = client.messages.create(body=sms_message, from_=number, to=to_number)
-        call = client.calls.create(to=to_number, from_=number, twiml=twiml)
-        return {"status": "calling_and_sms_sent", "call_sid": call.sid, "sms_sid": sms.sid}
-    except Exception as error:
-        raise HTTPException(status_code=500, detail=str(error))
-
+# ---------- Live location sharing ----------
 SHARES = {}
 
 @app.post("/share/start")

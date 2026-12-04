@@ -587,11 +587,20 @@
       let message;
       if (loc) {
         try {
+          // SOS event-ah database-la save pannu
           await fetch("/sos", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ lat: loc.lat, lng: loc.lng, note: "" })
           });
+          
+          // Fast2SMS SMS anuppu
+          await fetch("/sos/sms", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ to: number, lat: loc.lat, lng: loc.lng })
+          });
+
         } catch (error) {}
 
         sosLayer.clearLayers();
