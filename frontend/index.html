@@ -368,7 +368,7 @@
     }
 
     // =====================================================
-    // 3. EMERGENCY SOS & LIVE LOCATION
+    // 3. EMERGENCY SOS & WHATSAPP
     // =====================================================
     function getLocation() {
       return new Promise((resolve, reject) => {
@@ -417,14 +417,29 @@
       try { loc = await getLocation(); } catch (error) {}
 
       if (loc) {
+        // Backend-la SOS event-ah save pannu (optional)
         try {
           await fetch("/sos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: loc.lat, lng: loc.lng, note: "" }) });
-          await fetch("/sos/sms", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to: number, lat: loc.lat, lng: loc.lng }) });
         } catch (error) {}
+        
         sosLayer.clearLayers();
         L.circleMarker([loc.lat, loc.lng], { radius: 10, color: "white", weight: 3, fillColor: "#d32f2f", fillOpacity: 1 }).addTo(sosLayer).bindPopup("SOS location").openPopup();
         map.setView([loc.lat, loc.lng], 16);
-        sosResult.innerHTML = `<b>SOS sent to guardian!</b>`;
+
+        const mapsLink = "https://www.google.com/maps?q=" + loc.lat + "," + loc.lng;
+        const message = "EMERGENCY! I need help. My live location: " + mapsLink;
+        const whatsappLink = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
+
+        sosResult.innerHTML = `
+          <b style="color:red;">SOS Ready!</b><br>
+          <a class="linkbtn" style="background:#25d366; font-size:16px; padding:10px 15px; margin-top:10px;" target="_blank" href="${whatsappLink}">
+            Send WhatsApp Message
+          </a>
+        `;
+        
+        // Automatic-ah WhatsApp open aagum
+        window.open(whatsappLink, "_blank");
+        
       } else {
         sosResult.innerText = "Could not get location. Allow location access.";
       }
