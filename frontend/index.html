@@ -478,8 +478,27 @@
         return;
       }
       document.getElementById("shareBtn").innerText = "Stop sharing";
+      
+      // Live location link create pannu
       const link = location.origin + "/app/track.html?id=" + shareId;
-      shareResult.innerHTML = `<b>Sharing is on.</b> Link: <a href="${link}" target="_blank">${link}</a>`;
+      
+      // WhatsApp message create pannu
+      const number = getContactNumber(); // Guardian number
+      const message = "Follow my live location on SAFEHER: " + link;
+      const whatsappLink = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
+      
+      // Result-la button kaattu
+      shareResult.innerHTML = `
+        <b>Sharing is on.</b> Send this link to someone you trust:<br>
+        <a href="${link}" target="_blank">${link}</a><br><br>
+        <a class="linkbtn" style="background:#25d366; font-size:16px; padding:10px 15px;" target="_blank" href="${whatsappLink}">
+          Send on WhatsApp
+        </a>
+      `;
+      
+      // Automatic-ah WhatsApp open aagum
+      window.open(whatsappLink, "_blank");
+
       watchId = navigator.geolocation.watchPosition(
         position => {
           const now = Date.now();
