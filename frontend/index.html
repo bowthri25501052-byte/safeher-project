@@ -469,18 +469,18 @@
         shareResult.innerText = "Location permission denied.";
         return;
       }
+      
+      // Backend-la share start pannu (optional)
       try {
         const response = await fetch("/share/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(loc) });
         const data = await response.json();
         shareId = data.id;
-      } catch (error) {
-        shareResult.innerText = "Could not start sharing.";
-        return;
-      }
+      } catch (error) {}
+
       document.getElementById("shareBtn").innerText = "Stop sharing";
       
-      // Live location link create pannu
-      const link = location.origin + "/app/track.html?id=" + shareId;
+      // **MUKKIYAM: Google Maps link create pannu**
+      const link = "https://www.google.com/maps?q=" + loc.lat + "," + loc.lng;
       
       // WhatsApp message create pannu
       const number = getContactNumber(); // Guardian number
