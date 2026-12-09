@@ -350,7 +350,10 @@
       try {
         const response = await fetch(url);
         const data = await response.json();
-        if (data.code !== "Ok") return;
+        if (data.code !== "Ok" || data.routes.length === 0) {
+            document.getElementById("info").innerText = "No routes found.";
+            return;
+        }
 
         // Routes-ah risk score vachu sort pannu
         let routes = data.routes.map(route => {
@@ -359,7 +362,7 @@
             points: points,
             km: route.distance / 1000,
             minutes: route.duration / 60,
-            risk: calculateRisk(points) // Ithu unga code-la already irukku
+            risk: calculateRisk(points)
           };
         });
 
@@ -387,12 +390,13 @@
           L.polyline(route.points, { color: color, weight: weight, dashArray: dashArray }).addTo(routeLayer);
         });
 
-        // Fastest route-ah blue dashed line-la kaattu (Ithu vera color-la irukkum)
+        // Fastest route-ah blue dashed line-la kaattu
         const fastest = routes.reduce((prev, curr) => (prev.minutes < curr.minutes) ? prev : curr);
         L.polyline(fastest.points, { color: "blue", weight: 5, dashArray: "8 8" }).addTo(routeLayer);
 
-        // Map-ah fit pannu
-        map.fitBounds(L.polyline(routes[0].points).getBounds(), { padding: [50, 50] });
+        // **Map-ah route-ku zoom pannu**
+        const bounds = L.latLngBounds(routes[0].points);
+        map.fitBounds(bounds, { padding: [50, 50] });
 
         // Info box-la text kaattu
         let text = "<b>Route Details</b><br>";
