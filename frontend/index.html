@@ -343,16 +343,72 @@
         return;
       }
       selectedPlace = b;
-      const url = `https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`;
+      
+      // OSRM API-la alternatives=true nu kudutha, multiple routes kudukkum
+      const url = `https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson&alternatives=true`;
+      
       try {
         const response = await fetch(url);
         const data = await response.json();
         if (data.code !== "Ok") return;
-        const route = data.routes[0];
-        const points = route.geometry.coordinates.map(c => [c[1], c[0]]);
-        L.polyline(points, { color: "blue", weight: 5 }).addTo(routeLayer);
-        map.fitBounds(L.polyline(points).getBounds(), { padding: [50, 50] });
-        document.getElementById("info").innerText = `Route found: ${(route.distance/1000).toFixed(1)} km, ${Math.round(route.duration/60)} min`;
+
+        // Routes-ah risk score vachu sort pannu
+        let routes = data.routes.map(route => {
+          const points = route.geometry.coordinates.map(c => [c[1], c[0]]);
+          return {
+            points: points,
+            km: route.distance / 1000,
+            minutes: route.duration / 60,
+            risk: calculateRisk(points) // Ithu unga code-la already irukku
+          };
+        });
+
+        // Risk score vachu routes-ah sort pannu (Ascending order - Safest first)
+        routes.sort((x, y) => x.risk - y.risk);
+
+        // Routes-ah color code pannu
+        routes.forEach((route, index) => {
+          let color = "";
+          let weight = 5;
+          let dashArray = null;
+
+          if (index === 0) {
+            color = "green"; // Safest
+            weight = 6;
+          } else if (index === 1) {
+            color = "orange"; // Medium Safe
+            weight = 5;
+          } else {
+            color = "red"; // Most Dangerous
+            weight = 5;
+          }
+
+          // Map-la polyline varai
+          L.polyline(route.points, { color: color, weight: weight, dashArray: dashArray }).addTo(routeLayer);
+        });
+
+        // Fastest route-ah blue dashed line-la kaattu (Ithu vera color-la irukkum)
+        const fastest = routes.reduce((prev, curr) => (prev.minutes < curr.minutes) ? prev : curr);
+        L.polyline(fastest.points, { color: "blue", weight: 5, dashArray: "8 8" }).addTo(routeLayer);
+
+        // Map-ah fit pannu
+        map.fitBounds(L.polyline(routes[0].points).getBounds(), { padding: [50, 50] });
+
+        // Info box-la text kaattu
+        let text = "<b>Route Details</b><br>";
+        text += `<span style="color:green;">■ Safest Route:</span> ${routes[0].km.toFixed(1)} km, Risk: ${routes[0].risk.toFixed(1)}<br>`;
+        
+        if (routes.length > 1) {
+          text += `<span style="color:orange;">■ Medium Route:</span> ${routes[1].km.toFixed(1)} km, Risk: ${routes[1].risk.toFixed(1)}<br>`;
+        }
+        if (routes.length > 2) {
+          text += `<span style="color:red;">■ Dangerous Route:</span> ${routes[2].km.toFixed(1)} km, Risk: ${routes[2].risk.toFixed(1)}<br>`;
+        }
+        
+        text += `<br><span style="color:blue;">--- Fastest Route:</span> ${fastest.km.toFixed(1)} km, ${Math.round(fastest.minutes)} min`;
+
+        document.getElementById("info").innerHTML = text;
+        
       } catch (error) {
         document.getElementById("info").innerText = "Could not load route.";
       }
