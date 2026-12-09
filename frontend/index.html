@@ -436,13 +436,16 @@
           </a>
         `;
         
-        // Automatic-ah WhatsApp open aagum
+        // 1. Automatic-ah WhatsApp open aagum
         window.open(whatsappLink, "_blank");
-        
-        // Athuvum, browser dialer vachu call pogum
+
+        // 2. Athuvum, browser dialer vachu call pogum (Guardian Number-ku)
         if (number) {
-          window.location.href = "tel:+" + number;
+          setTimeout(() => {
+            window.location.href = "tel:+" + number;
+          }, 1500); // 1.5 seconds wait panni call pogum
         }
+        
       } else {
         sosResult.innerText = "Could not get location. Allow location access.";
       }
