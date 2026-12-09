@@ -368,7 +368,7 @@
     }
 
     // =====================================================
-    // 3. EMERGENCY SOS & WHATSAPP
+    // 3. EMERGENCY SOS & WHATSAPP + CALL
     // =====================================================
     function getLocation() {
       return new Promise((resolve, reject) => {
@@ -417,7 +417,6 @@
       try { loc = await getLocation(); } catch (error) {}
 
       if (loc) {
-        // Backend-la SOS event-ah save pannu (optional)
         try {
           await fetch("/sos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: loc.lat, lng: loc.lng, note: "" }) });
         } catch (error) {}
@@ -440,6 +439,10 @@
         // Automatic-ah WhatsApp open aagum
         window.open(whatsappLink, "_blank");
         
+        // Athuvum, browser dialer vachu call pogum
+        if (number) {
+          window.location.href = "tel:+" + number;
+        }
       } else {
         sosResult.innerText = "Could not get location. Allow location access.";
       }
