@@ -456,7 +456,8 @@
             userMarker = L.marker([lat, lng], { icon: userIcon }).addTo(map);
           }
           
-          map.panTo([lat, lng]);
+          // **MUKKIYAM: Ithu remove pannitten**
+          // map.panTo([lat, lng]); 
         },
         (error) => {
           console.error("Live tracking error:", error);
@@ -475,8 +476,8 @@
 
       document.getElementById("layerStatus").innerText = "Loading " + type + " data...";
       
-      // **Coimbatore area bbox**
-      const bbox = "10.85,76.85,11.25,77.15"; 
+      // **Coimbatore city center (chinna area)**
+      const bbox = "10.95,76.90,11.10,77.05"; 
       const query = `[out:json][timeout:60];nwr["amenity"="${type}"](${bbox});out center;`;
 
       fetch("https://overpass-api.de/api/interpreter", {
