@@ -473,15 +473,20 @@
         return;
       }
 
-      document.getElementById("layerStatus").innerText = "Loading " + type + " data...";
-      const bbox = "10.85,76.85,11.15,77.15";
-      const query = `[out:json][timeout:25];nwr["amenity"="${type}"](${bbox});out center;`;
+      document.getElementById("layerStatus").innerText = "Loading " + type + " data for Tamil Nadu...";
+      
+      // **Tamil Nadu full bounding box**
+      const bbox = "8.00,76.00,13.50,80.50"; 
+      const query = `[out:json][timeout:50];nwr["amenity"="${type}"](${bbox});out center;`;
 
       fetch("https://overpass-api.de/api/interpreter", {
         method: "POST",
         body: "data=" + encodeURIComponent(query)
       })
-        .then(response => response.json())
+        .then(response => {
+          if (!response.ok) throw new Error("Network response was not ok");
+          return response.json();
+        })
         .then(data => {
           let count = 0;
           data.elements.forEach(place => {
@@ -496,10 +501,12 @@
               .bindPopup("<b>" + name + "</b><br>" + type);
             count++;
           });
-          document.getElementById("layerStatus").innerText = count + " " + type + " places loaded.";
+          document.getElementById("layerStatus").innerText = count + " " + type + " places loaded in Tamil Nadu.";
         })
         .catch(error => {
-          document.getElementById("layerStatus").innerText = "Could not load " + type + " data.";
+          console.error("Error loading " + type + ":", error);
+          document.getElementById("layerStatus").innerText = "Could not load " + type + " data. Please try again.";
+          document.getElementById(type === "police" ? "chkPolice" : "chkHospital").checked = false;
         });
     }
 
