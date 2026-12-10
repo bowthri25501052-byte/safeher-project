@@ -1,120 +1,629 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>SAFEHER</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAFEHER | Women Safety App</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
   <style>
-    body { margin: 0; font-family: sans-serif; }
-    #map { height: 100vh; display: none; }
-    
-    /* Registration Form Styles */
-    #registrationContainer {
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      height: 100vh; background-color: #f4f4f9;
+    :root {
+      --primary: #6a1b9a;
+      --primary-light: #9c27b0;
+      --primary-dark: #4a148c;
+      --secondary: #ff4081;
+      --danger: #d32f2f;
+      --success: #25d366;
+      --bg-dark: #1e1e2f;
+      --bg-panel: rgba(255, 255, 255, 0.95);
+      --text-main: #333;
+      --text-light: #666;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+      --radius: 16px;
+      --transition: all 0.3s ease;
     }
-    #registrationContainer .card {
-      background: white; padding: 30px; border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 300px; text-align: center;
-    }
-    #registrationContainer h2 { color: #4a1d5c; margin-bottom: 20px; }
-    #registrationContainer input {
-      width: 100%; padding: 10px; margin-bottom: 10px;
-      border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box;
-    }
-    #registrationContainer button {
-      width: 100%; padding: 10px; background: #4a1d5c; color: white;
-      border: none; border-radius: 6px; font-size: 16px; cursor: pointer;
-    }
-    #registrationContainer button:hover { background: #3a1548; }
 
-    /* Map Panel Styles */
-    .emoji-icon { font-size: 22px; text-align: center; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #f0f2f5;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ===== REGISTRATION FORM ===== */
+    #registrationContainer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      background: linear-gradient(135deg, #6a1b9a 0%, #4a148c 100%);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .reg-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 40px 30px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      animation: slideUp 0.5s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reg-card h2 {
+      color: var(--primary);
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 24px;
+    }
+
+    .reg-card p {
+      color: var(--text-light);
+      margin-bottom: 25px;
+      font-size: 14px;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 15px;
+    }
+
+    .input-group i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--primary-light);
+      font-size: 16px;
+    }
+
+    .reg-card input {
+      width: 100%;
+      padding: 14px 14px 14px 45px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      font-size: 14px;
+      transition: var(--transition);
+      background: #f9f9f9;
+    }
+
+    .reg-card input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(106, 27, 154, 0.1);
+    }
+
+    .reg-card button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 10px;
+      box-shadow: 0 4px 15px rgba(106, 27, 154, 0.3);
+    }
+
+    .reg-card button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(106, 27, 154, 0.4);
+    }
+
+    /* ===== MAP ===== */
+    #map {
+      height: 100vh;
+      width: 100%;
+      display: none;
+      z-index: 1;
+    }
+
+    /* ===== MAIN CONTROL PANEL ===== */
     #panel {
-      position: absolute; top: 10px; left: 60px; z-index: 1000;
-      background: white; padding: 12px; border-radius: 10px;
-      width: 290px; font-size: 13px; box-shadow: 0 1px 6px rgba(0,0,0,0.3);
-      max-height: calc(100vh - 40px); overflow-y: auto; display: none;
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 1000;
+      background: var(--bg-panel);
+      backdrop-filter: blur(15px);
+      padding: 20px;
+      border-radius: var(--radius);
+      width: 340px;
+      box-shadow: var(--shadow);
+      display: none;
+      animation: fadeIn 0.5s ease;
+      border: 1px solid rgba(255, 255, 255, 0.3);
     }
-    #panel input[type="text"] {
-      width: 100%; box-sizing: border-box; padding: 8px;
-      margin-bottom: 6px; border: 1px solid #bbb; border-radius: 6px;
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
-    .row { display: flex; gap: 6px; }
-    button { padding: 6px 10px; cursor: pointer; border: 1px solid #999; background: #f4f4f4; border-radius: 6px; }
-    button.main { background: #4a1d5c; color: white; border-color: #4a1d5c; flex: 1; }
-    button.sos { background: #d32f2f; color: white; border-color: #b71c1c; font-weight: bold; font-size: 16px; padding: 10px 18px; }
-    #info { margin-top: 8px; line-height: 1.5; }
-    .section { margin-top: 10px; padding-top: 8px; border-top: 1px solid #ddd; line-height: 1.8; }
-    .section label { display: block; cursor: pointer; }
-    .small { color: #666; font-size: 12px; }
-    #sosResult, #shareResult { margin-top: 8px; line-height: 1.7; word-break: break-word; }
-    .linkbtn { display: inline-block; padding: 6px 10px; margin: 2px 4px 2px 0; border-radius: 6px; color: white; text-decoration: none; font-size: 13px; }
-    #sosOverlay { display: none; position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; }
-    #sosOverlay .box { background: white; padding: 24px 32px; border-radius: 12px; text-align: center; max-width: 320px; }
-    #sosOverlay h2 { margin-top: 0; color: #d32f2f; }
-    #count { font-size: 40px; display: block; margin: 8px 0; }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .brand-header i {
+      font-size: 24px;
+      color: var(--primary);
+    }
+
+    .brand-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 1px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 5px 10px;
+      margin-bottom: 10px;
+      transition: var(--transition);
+    }
+
+    .input-row:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(106, 27, 154, 0.1);
+    }
+
+    .input-row i {
+      color: var(--primary-light);
+      font-size: 14px;
+      margin-right: 8px;
+    }
+
+    .input-row input {
+      border: none;
+      outline: none;
+      padding: 10px 0;
+      width: 100%;
+      font-size: 13px;
+      background: transparent;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .btn {
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      flex: 1;
+      box-shadow: 0 4px 10px rgba(106, 27, 154, 0.2);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(106, 27, 154, 0.3);
+    }
+
+    .btn-icon {
+      background: #f0f0f0;
+      color: var(--primary);
+      width: 45px;
+      padding: 12px;
+    }
+
+    .btn-icon:hover {
+      background: #e0e0e0;
+      transform: translateY(-2px);
+    }
+
+    #info {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-bottom: 15px;
+      line-height: 1.5;
+      padding: 10px;
+      background: rgba(106, 27, 154, 0.05);
+      border-radius: 8px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title i {
+      color: var(--danger);
+    }
+
+    .sos-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-sos {
+      background: linear-gradient(135deg, #e53935 0%, #d32f2f 100%);
+      color: white;
+      flex: 1;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 15px;
+      box-shadow: 0 4px 15px rgba(211, 47, 47, 0.3);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.4); }
+      70% { box-shadow: 0 0 0 10px rgba(211, 47, 47, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0); }
+    }
+
+    .btn-sos:hover {
+      transform: scale(1.02);
+    }
+
+    .btn-share {
+      background: #1976d2;
+      color: white;
+      flex: 1;
+      font-size: 13px;
+      box-shadow: 0 4px 10px rgba(25, 118, 210, 0.2);
+    }
+
+    .btn-share:hover {
+      background: #1565c0;
+      transform: translateY(-2px);
+    }
+
+    #sosResult, #shareResult {
+      font-size: 12px;
+      line-height: 1.6;
+      margin-top: 10px;
+      word-break: break-word;
+    }
+
+    .linkbtn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      margin: 4px 4px 4px 0;
+      border-radius: 8px;
+      color: white;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      transition: var(--transition);
+      gap: 6px;
+    }
+
+    .linkbtn:hover {
+      transform: translateY(-2px);
+      opacity: 0.9;
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text-main);
+      padding: 6px;
+      border-radius: 6px;
+      transition: var(--transition);
+    }
+
+    .checkbox-label:hover {
+      background: rgba(106, 27, 154, 0.05);
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* ===== SOS OVERLAY ===== */
+    #sosOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(5px);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sos-overlay-box {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 350px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: scaleUp 0.3s ease;
+    }
+
+    @keyframes scaleUp {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .sos-overlay-box h2 {
+      color: var(--danger);
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+
+    #count {
+      font-size: 64px;
+      font-weight: 700;
+      color: var(--danger);
+      display: block;
+      margin: 10px 0;
+      animation: countdownPulse 1s infinite;
+    }
+
+    @keyframes countdownPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .sos-overlay-box p {
+      color: var(--text-light);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .sos-overlay-box button {
+      padding: 12px 30px;
+      background: #666;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .sos-overlay-box button:hover {
+      background: #444;
+    }
+
+    /* ===== LEAFLET MAP CUSTOMIZATION ===== */
+    .leaflet-popup-content-wrapper {
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .leaflet-popup-content {
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+    }
+
+    .user-location-marker {
+      animation: markerPulse 2s infinite;
+    }
+
+    @keyframes markerPulse {
+      0% { box-shadow: 0 0 0 0 rgba(66, 133, 244, 0.5); }
+      70% { box-shadow: 0 0 0 15px rgba(66, 133, 244, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(66, 133, 244, 0); }
+    }
+
+    /* ===== SCROLLBAR ===== */
+    #panel::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #panel::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+
+    #panel::-webkit-scrollbar-thumb {
+      background: var(--primary-light);
+      border-radius: 10px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      #panel {
+        width: calc(100% - 40px);
+        max-width: 350px;
+        top: 10px;
+        left: 10px;
+        padding: 15px;
+      }
+      
+      .brand-header h1 {
+        font-size: 18px;
+      }
+    }
   </style>
 </head>
 <body>
 
-  <!-- 1. Registration Form Container -->
+  <!-- 1. REGISTRATION FORM -->
   <div id="registrationContainer">
-    <div class="card">
-      <h2>SAFEHER Registration</h2>
-      <input type="text" id="regFirstName" placeholder="First Name" />
-      <input type="text" id="regLastName" placeholder="Last Name" />
-      <input type="number" id="regAge" placeholder="Age" />
-      <input type="text" id="regProfession" placeholder="Profession" />
-      <input type="text" id="regGuardian" placeholder="Guardian Number (919876543210)" />
-      <button onclick="saveRegistration()">Register</button>
+    <div class="reg-card">
+      <h2><i class="fas fa-shield-alt"></i> SAFEHER</h2>
+      <p>Your safety, our priority</p>
+      
+      <div class="input-group">
+        <i class="fas fa-user"></i>
+        <input type="text" id="regFirstName" placeholder="First Name" />
+      </div>
+      <div class="input-group">
+        <i class="fas fa-user"></i>
+        <input type="text" id="regLastName" placeholder="Last Name" />
+      </div>
+      <div class="input-group">
+        <i class="fas fa-calendar"></i>
+        <input type="number" id="regAge" placeholder="Age" />
+      </div>
+      <div class="input-group">
+        <i class="fas fa-briefcase"></i>
+        <input type="text" id="regProfession" placeholder="Profession" />
+      </div>
+      <div class="input-group">
+        <i class="fas fa-phone"></i>
+        <input type="text" id="regGuardian" placeholder="Guardian Number (919876543210)" />
+      </div>
+      
+      <button onclick="saveRegistration()">
+        <i class="fas fa-arrow-right"></i> Get Started
+      </button>
     </div>
   </div>
 
-  <!-- 2. Map Container -->
+  <!-- 2. MAP -->
   <div id="map"></div>
 
-  <!-- SOS Overlay -->
+  <!-- 3. SOS OVERLAY -->
   <div id="sosOverlay">
-    <div class="box">
-      <h2>Sending SOS</h2>
+    <div class="sos-overlay-box">
+      <h2><i class="fas fa-exclamation-triangle"></i> Sending SOS</h2>
       <span id="count">5</span>
-      <p>Your location will be prepared for your emergency contact.</p>
+      <p>Your emergency contact will be notified.</p>
       <button onclick="cancelSOS()">Cancel</button>
     </div>
   </div>
 
-  <!-- Main Control Panel -->
+  <!-- 4. MAIN CONTROL PANEL -->
   <div id="panel">
-    <b>SAFEHER</b><br><br>
-    <input type="text" id="fromBox" placeholder="From (example: Saibaba Colony)" />
-    <input type="text" id="toBox" placeholder="To (example: Singanallur)" />
-    <div class="row">
-      <button class="main" onclick="go()">Search</button>
-      <button onclick="swapPlaces()" title="Swap">⇅</button>
-      <button onclick="useMyLocation()" title="My location">📍</button>
-      <button onclick="shareLink()" title="Share">Share</button>
-    </div>
-    <div id="info">Type a starting point and a destination, then click Search.<br><small>Example: Saibaba Colony to Singanallur</small></div>
-
-    <div class="section">
-      <b>Emergency</b>
-      <div class="small">Guardian number saved from registration.</div>
-      <div class="row" style="margin-top:8px;">
-        <button class="sos" onclick="startSOS()">SOS</button>
-        <button id="shareBtn" onclick="toggleShare()" style="flex:1;">Share live location</button>
-      </div>
-      <div id="sosResult"></div>
-      <div id="shareResult"></div>
+    <div class="brand-header">
+      <i class="fas fa-shield-alt"></i>
+      <h1>SAFEHER</h1>
     </div>
 
-    <div class="section">
-      <b>Map layers</b>
-      <label><input type="checkbox" id="chkSafety" checked /> Safety zones</label>
-      <label><input type="checkbox" id="chkPolice" /> 🚓 Police stations</label>
-      <label><input type="checkbox" id="chkHospital" /> 🏥 Hospitals</label>
-      <div id="layerStatus" class="small"></div>
+    <div class="input-row">
+      <i class="fas fa-map-marker-alt"></i>
+      <input type="text" id="fromBox" placeholder="From (Current Location)" />
     </div>
+    <div class="input-row">
+      <i class="fas fa-flag-checkered"></i>
+      <input type="text" id="toBox" placeholder="To (Destination)" />
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="go()">
+        <i class="fas fa-search"></i> Search Route
+      </button>
+      <button class="btn btn-icon" onclick="swapPlaces()" title="Swap Places">
+        <i class="fas fa-exchange-alt"></i>
+      </button>
+      <button class="btn btn-icon" onclick="useMyLocation()" title="My Location">
+        <i class="fas fa-location-arrow"></i>
+      </button>
+      <button class="btn btn-icon" onclick="shareLink()" title="Share Route">
+        <i class="fas fa-share-alt"></i>
+      </button>
+    </div>
+
+    <div id="info">
+      <i class="fas fa-info-circle"></i> Enter a destination to find the safest route.
+    </div>
+
+    <div class="section-title">
+      <i class="fas fa-ambulance"></i> Emergency
+    </div>
+    
+    <div class="sos-row">
+      <button class="btn btn-sos" onclick="startSOS()">
+        <i class="fas fa-exclamation-circle"></i> SOS
+      </button>
+      <button class="btn btn-share" id="shareBtn" onclick="toggleShare()">
+        <i class="fas fa-map-marked-alt"></i> Share Live
+      </button>
+    </div>
+    
+    <div id="sosResult"></div>
+    <div id="shareResult"></div>
+
+    <div class="section-title" style="margin-top: 15px;">
+      <i class="fas fa-layer-group"></i> Map Layers
+    </div>
+    
+    <div class="checkbox-group">
+      <label class="checkbox-label">
+        <input type="checkbox" id="chkSafety" checked /> 
+        <i class="fas fa-shield-alt" style="color: green;"></i> Safety Zones
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" id="chkPolice" /> 
+        <i class="fas fa-shield-alt" style="color: blue;"></i> Police Stations
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" id="chkHospital" /> 
+        <i class="fas fa-hospital" style="color: red;"></i> Hospitals
+      </label>
+    </div>
+    <div id="layerStatus" style="font-size: 11px; color: var(--text-light); margin-top: 5px;"></div>
   </div>
 
   <script>
@@ -251,21 +760,21 @@
     }
 
     function useMyLocation() {
-      document.getElementById("info").innerText = "Finding your location...";
+      document.getElementById("info").innerHTML = '<i class="fas fa-spinner fa-spin"></i> Finding your location...';
       getLocation().then(loc => {
         myLocation = loc;
         document.getElementById("fromBox").value = "My location";
         map.setView([loc.lat, loc.lng], 14);
-        document.getElementById("info").innerText = "Starting point set to your location. Now type a destination.";
+        document.getElementById("info").innerHTML = '<i class="fas fa-check-circle" style="color:green;"></i> Current location set. Enter destination.';
       }).catch(() => {
-        document.getElementById("info").innerText = "Location permission denied.";
+        document.getElementById("info").innerHTML = '<i class="fas fa-exclamation-circle" style="color:red;"></i> Location permission denied.';
       });
     }
 
     function shareLink() {
       const toBox = document.getElementById("toBox");
       if (!toBox.value.trim()) {
-        document.getElementById("info").innerText = "Type a destination first, then click Share.";
+        document.getElementById("info").innerHTML = '<i class="fas fa-exclamation-circle" style="color:orange;"></i> Enter a destination first.';
         return;
       }
       let link = location.origin + location.pathname + "?to=" + encodeURIComponent(toBox.value.trim());
@@ -273,7 +782,7 @@
       if (fromText && fromText !== "My location") link += "&from=" + encodeURIComponent(fromText);
       if (navigator.clipboard) {
         navigator.clipboard.writeText(link).then(() => {
-          document.getElementById("info").innerHTML = "Link copied:<br><small>" + link + "</small>";
+          document.getElementById("info").innerHTML = '<i class="fas fa-check-circle" style="color:green;"></i> Link copied!<br><small>' + link + '</small>';
         });
       }
     }
@@ -282,7 +791,7 @@
       const fromText = document.getElementById("fromBox").value.trim();
       const toText = document.getElementById("toBox").value.trim();
       if (!toText) {
-        document.getElementById("info").innerText = "Please type a destination.";
+        document.getElementById("info").innerHTML = '<i class="fas fa-exclamation-circle" style="color:orange;"></i> Please enter a destination.';
         return;
       }
       if (!fromText) await searchPlace(toText);
@@ -290,12 +799,12 @@
     }
 
     async function searchPlace(text) {
-      document.getElementById("info").innerText = "Searching...";
+      document.getElementById("info").innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
       routeLayer.clearLayers();
       nearbyLayer.clearLayers();
       const place = await geocode(text);
       if (!place) {
-        document.getElementById("info").innerText = "Place not found.";
+        document.getElementById("info").innerHTML = '<i class="fas fa-exclamation-circle" style="color:red;"></i> Place not found.';
         return;
       }
       selectedPlace = place;
@@ -306,7 +815,7 @@
 
     async function nearby(type) {
       if (!selectedPlace) return;
-      document.getElementById("info").innerText = "Searching nearby " + type + "...";
+      document.getElementById("info").innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching nearby ' + type + '...';
       nearbyLayer.clearLayers();
       const query = `[out:json][timeout:25];nwr["amenity"="${type}"](around:3000,${selectedPlace.lat},${selectedPlace.lng});out center;`;
       try {
@@ -321,9 +830,9 @@
           L.marker([lat, lng], { icon: makeIcon(emoji) }).addTo(nearbyLayer).bindPopup((place.tags && place.tags.name) || "Unnamed");
           count++;
         });
-        document.getElementById("info").innerText = `Found ${count} ${type} places within 3 km.`;
+        document.getElementById("info").innerHTML = '<i class="fas fa-check-circle" style="color:green;"></i> Found ' + count + ' ' + type + ' places within 3 km.';
       } catch (error) {
-        document.getElementById("info").innerText = "Could not load nearby places.";
+        document.getElementById("info").innerHTML = '<i class="fas fa-exclamation-circle" style="color:red;"></i> Could not load nearby places.';
       }
     }
 
@@ -341,7 +850,7 @@
     }
 
     async function showDirections(fromText, toText) {
-      document.getElementById("info").innerText = "Finding routes...";
+      document.getElementById("info").innerHTML = '<i class="fas fa-spinner fa-spin"></i> Finding routes...';
       routeLayer.clearLayers();
       
       // Pazhaya live tracking iruntha stop pannu
@@ -357,7 +866,7 @@
       const a = await getPoint(fromText);
       const b = await geocode(toText);
       if (!a || !b) {
-        document.getElementById("info").innerText = "One of the places was not found.";
+        document.getElementById("info").innerHTML = '<i class="fas fa-exclamation-circle" style="color:red;"></i> One of the places was not found.';
         return;
       }
       selectedPlace = b;
@@ -368,7 +877,7 @@
         const response = await fetch(url);
         const data = await response.json();
         if (data.code !== "Ok" || data.routes.length === 0) {
-            document.getElementById("info").innerText = "No routes found.";
+            document.getElementById("info").innerHTML = '<i class="fas fa-exclamation-circle" style="color:red;"></i> No routes found.';
             return;
         }
 
@@ -427,7 +936,7 @@
         startLiveTracking();
 
       } catch (error) {
-        document.getElementById("info").innerText = "Could not load route.";
+        document.getElementById("info").innerHTML = '<i class="fas fa-exclamation-circle" style="color:red;"></i> Could not load route.';
       }
     }
 
