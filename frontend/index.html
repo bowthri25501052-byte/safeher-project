@@ -778,7 +778,7 @@
       });
     }
 
-    // **MUKKIYAM: Share Route to WhatsApp directly**
+    // **MUKKIYAM: Share Route to User's Own WhatsApp**
     function shareLink() {
       const toBox = document.getElementById("toBox");
       if (!toBox.value.trim()) {
@@ -789,12 +789,19 @@
       const fromText = document.getElementById("fromBox").value.trim();
       if (fromText && fromText !== "My location") link += "&from=" + encodeURIComponent(fromText);
 
-      // Guardian number-ku WhatsApp link anuppu
-      const number = getContactNumber(); 
+      // **User-oda sondha mobile number-ah edukku**
+      const userData = JSON.parse(localStorage.getItem('safeher_user'));
+      const userNumber = userData ? userData.userMobile.replace(/\D/g, "") : "";
+
+      if (!userNumber) {
+        document.getElementById("info").innerHTML = '<i class="fas fa-exclamation-circle" style="color:red;"></i> User mobile number not found. Please re-register.';
+        return;
+      }
+
       const message = "Check out my route on SAFEHER: " + link;
-      const whatsappLink = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
+      const whatsappLink = "https://wa.me/" + userNumber + "?text=" + encodeURIComponent(message);
       
-      // Automatic-ah WhatsApp open aagum
+      // Automatic-ah WhatsApp open aagum (User's own WhatsApp)
       window.open(whatsappLink, "_blank");
       
       // User-ku link-ah kaattu
