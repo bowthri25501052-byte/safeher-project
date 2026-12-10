@@ -438,7 +438,6 @@
         return;
       }
 
-      // User marker-ah create pannu (blue dot)
       const userIcon = L.divIcon({
         html: '<div style="background:#4285F4; border:3px solid white; border-radius:50%; width:20px; height:20px; box-shadow:0 0 10px rgba(0,0,0,0.5);"></div>',
         className: 'user-location-marker',
@@ -457,7 +456,6 @@
             userMarker = L.marker([lat, lng], { icon: userIcon }).addTo(map);
           }
           
-          // Map-ah user location-ku panning pannu (zoom level maintain pannu)
           map.panTo([lat, lng]);
         },
         (error) => {
