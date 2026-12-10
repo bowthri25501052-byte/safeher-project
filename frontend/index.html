@@ -166,6 +166,10 @@
     let myLocation = null;
     let selectedPlace = null;
     let placesPromise = null;
+    
+    // **Live tracking variables**
+    let liveTrackWatchId = null;
+    let userMarker = null;
 
     function getColor(score) {
       if (score >= 67) return "green";
@@ -339,6 +343,17 @@
     async function showDirections(fromText, toText) {
       document.getElementById("info").innerText = "Finding routes...";
       routeLayer.clearLayers();
+      
+      // Pazhaya live tracking iruntha stop pannu
+      if (liveTrackWatchId !== null) {
+        navigator.geolocation.clearWatch(liveTrackWatchId);
+        liveTrackWatchId = null;
+      }
+      if (userMarker) {
+        map.removeLayer(userMarker);
+        userMarker = null;
+      }
+
       const a = await getPoint(fromText);
       const b = await geocode(toText);
       if (!a || !b) {
@@ -347,7 +362,6 @@
       }
       selectedPlace = b;
       
-      // OSRM API-la alternatives=3 nu kudutha, 3 routes kudukkum
       const url = `https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson&alternatives=3`;
       
       try {
@@ -358,7 +372,6 @@
             return;
         }
 
-        // Routes-ah risk score vachu sort pannu
         let routes = data.routes.map(route => {
           const points = route.geometry.coordinates.map(c => [c[1], c[0]]);
           return {
@@ -369,10 +382,8 @@
           };
         });
 
-        // Risk score vachu routes-ah sort pannu (Ascending order - Safest first)
         routes.sort((x, y) => x.risk - y.risk);
 
-        // Routes-ah color code pannu
         routes.forEach((route, index) => {
           let color = "";
           let weight = 5;
@@ -389,19 +400,15 @@
             weight = 5;
           }
 
-          // Map-la polyline varai
           L.polyline(route.points, { color: color, weight: weight, dashArray: dashArray }).addTo(routeLayer);
         });
 
-        // Fastest route-ah blue dashed line-la kaattu (Ithu vera color-la irukkum)
         const fastest = routes.reduce((prev, curr) => (prev.minutes < curr.minutes) ? prev : curr);
         L.polyline(fastest.points, { color: "blue", weight: 5, dashArray: "8 8" }).addTo(routeLayer);
 
-        // **Map-ah route-ku zoom pannu**
         const bounds = L.latLngBounds(routes[0].points);
         map.fitBounds(bounds, { padding: [50, 50] });
 
-        // Info box-la text kaattu
         let text = "<b>Route Details</b><br>";
         text += `<span style="color:green;">■ Safest Route:</span> ${routes[0].km.toFixed(1)} km, Risk: ${routes[0].risk.toFixed(1)}<br>`;
         
@@ -415,10 +422,49 @@
         text += `<br><span style="color:blue;">--- Fastest Route:</span> ${fastest.km.toFixed(1)} km, ${Math.round(fastest.minutes)} min`;
 
         document.getElementById("info").innerHTML = text;
-        
+
+        // **MUKKIYAM: Live Tracking Start Pannu**
+        startLiveTracking();
+
       } catch (error) {
         document.getElementById("info").innerText = "Could not load route.";
       }
+    }
+
+    // **Live tracking function**
+    function startLiveTracking() {
+      if (!navigator.geolocation) {
+        alert("Geolocation not supported.");
+        return;
+      }
+
+      // User marker-ah create pannu (blue dot)
+      const userIcon = L.divIcon({
+        html: '<div style="background:#4285F4; border:3px solid white; border-radius:50%; width:20px; height:20px; box-shadow:0 0 10px rgba(0,0,0,0.5);"></div>',
+        className: 'user-location-marker',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+      });
+
+      liveTrackWatchId = navigator.geolocation.watchPosition(
+        (position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+
+          if (userMarker) {
+            userMarker.setLatLng([lat, lng]);
+          } else {
+            userMarker = L.marker([lat, lng], { icon: userIcon }).addTo(map);
+          }
+          
+          // Map-ah user location-ku panning pannu (zoom level maintain pannu)
+          map.panTo([lat, lng]);
+        },
+        (error) => {
+          console.error("Live tracking error:", error);
+        },
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+      );
     }
 
     function runFromUrl() {
