@@ -465,6 +465,44 @@
       );
     }
 
+    // **POLICE AND HOSPITAL LOAD FUNCTION**
+    function loadPlaces(type) {
+      const layer = type === "police" ? policeLayer : hospitalLayer;
+      
+      if (layer.getLayers().length > 0) {
+        return;
+      }
+
+      document.getElementById("layerStatus").innerText = "Loading " + type + " data...";
+      const bbox = "10.85,76.85,11.15,77.15";
+      const query = `[out:json][timeout:25];nwr["amenity"="${type}"](${bbox});out center;`;
+
+      fetch("https://overpass-api.de/api/interpreter", {
+        method: "POST",
+        body: "data=" + encodeURIComponent(query)
+      })
+        .then(response => response.json())
+        .then(data => {
+          let count = 0;
+          data.elements.forEach(place => {
+            const lat = place.lat || (place.center && place.center.lat);
+            const lng = place.lon || (place.center && place.center.lon);
+            if (!lat || !lng) return;
+            const name = (place.tags && place.tags.name) || "Unnamed";
+            const emoji = type === "police" ? "🚓" : "🏥";
+            
+            L.marker([lat, lng], { icon: makeIcon(emoji) })
+              .addTo(layer)
+              .bindPopup("<b>" + name + "</b><br>" + type);
+            count++;
+          });
+          document.getElementById("layerStatus").innerText = count + " " + type + " places loaded.";
+        })
+        .catch(error => {
+          document.getElementById("layerStatus").innerText = "Could not load " + type + " data.";
+        });
+    }
+
     function runFromUrl() {
       const params = new URLSearchParams(location.search);
       if (params.get("to")) {
