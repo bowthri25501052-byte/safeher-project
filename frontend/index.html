@@ -475,9 +475,9 @@
 
       document.getElementById("layerStatus").innerText = "Loading " + type + " data...";
       
-      // **Coimbatore, Tiruppur, Erode area bbox**
-      const bbox = "10.85,76.85,11.55,77.80"; 
-      const query = `[out:json][timeout:30];nwr["amenity"="${type}"](${bbox});out center;`;
+      // **Coimbatore area bbox**
+      const bbox = "10.85,76.85,11.25,77.15"; 
+      const query = `[out:json][timeout:60];nwr["amenity"="${type}"](${bbox});out center;`;
 
       fetch("https://overpass-api.de/api/interpreter", {
         method: "POST",
