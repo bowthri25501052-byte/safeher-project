@@ -523,6 +523,10 @@
         <input type="text" id="regLastName" placeholder="Last Name" />
       </div>
       <div class="input-group">
+        <i class="fas fa-phone"></i>
+        <input type="text" id="regUserMobile" placeholder="Your Mobile Number (91XXXXXXXXXX)" />
+      </div>
+      <div class="input-group">
         <i class="fas fa-calendar"></i>
         <input type="number" id="regAge" placeholder="Age" />
       </div>
@@ -531,7 +535,7 @@
         <input type="text" id="regProfession" placeholder="Profession" />
       </div>
       <div class="input-group">
-        <i class="fas fa-phone"></i>
+        <i class="fas fa-user-shield"></i>
         <input type="text" id="regGuardian" placeholder="Guardian Number (919876543210)" />
       </div>
       
@@ -641,14 +645,17 @@
 
     function saveRegistration() {
       const firstName = document.getElementById('regFirstName').value.trim();
+      const userMobile = document.getElementById('regUserMobile').value.trim();
       const guardian = document.getElementById('regGuardian').value.trim();
-      if (!firstName || !guardian) {
-        alert("Please fill at least First Name and Guardian Number.");
+
+      if (!firstName || !userMobile || !guardian) {
+        alert("Please fill at least First Name, Your Mobile Number, and Guardian Number.");
         return;
       }
       const userData = {
         firstName: firstName,
         lastName: document.getElementById('regLastName').value.trim(),
+        userMobile: userMobile,
         age: document.getElementById('regAge').value.trim(),
         profession: document.getElementById('regProfession').value.trim(),
         guardian: guardian
@@ -771,6 +778,7 @@
       });
     }
 
+    // **MUKKIYAM: Share Route to WhatsApp directly**
     function shareLink() {
       const toBox = document.getElementById("toBox");
       if (!toBox.value.trim()) {
@@ -780,11 +788,17 @@
       let link = location.origin + location.pathname + "?to=" + encodeURIComponent(toBox.value.trim());
       const fromText = document.getElementById("fromBox").value.trim();
       if (fromText && fromText !== "My location") link += "&from=" + encodeURIComponent(fromText);
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(link).then(() => {
-          document.getElementById("info").innerHTML = '<i class="fas fa-check-circle" style="color:green;"></i> Link copied!<br><small>' + link + '</small>';
-        });
-      }
+
+      // Guardian number-ku WhatsApp link anuppu
+      const number = getContactNumber(); 
+      const message = "Check out my route on SAFEHER: " + link;
+      const whatsappLink = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
+      
+      // Automatic-ah WhatsApp open aagum
+      window.open(whatsappLink, "_blank");
+      
+      // User-ku link-ah kaattu
+      document.getElementById("info").innerHTML = '<i class="fas fa-check-circle" style="color:green;"></i> Route shared on WhatsApp!<br><small>' + link + '</small>';
     }
 
     async function go() {
