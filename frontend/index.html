@@ -210,7 +210,7 @@
       document.getElementById(checkboxId).addEventListener("change", function () {
         if (this.checked) {
           map.addLayer(layer);
-          if (needsPlaces) loadPlaces();
+          if (needsPlaces) loadPlaces(checkboxId === "chkPolice" ? "police" : "hospital");
         } else {
           map.removeLayer(layer);
         }
