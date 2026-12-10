@@ -344,8 +344,8 @@
       }
       selectedPlace = b;
       
-      // OSRM API-la alternatives=true nu kudutha, multiple routes kudukkum
-      const url = `https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson&alternatives=true`;
+      // OSRM API-la alternatives=3 nu kudutha, 3 routes kudukkum
+      const url = `https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson&alternatives=3`;
       
       try {
         const response = await fetch(url);
