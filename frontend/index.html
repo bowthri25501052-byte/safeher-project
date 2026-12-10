@@ -390,7 +390,7 @@
           L.polyline(route.points, { color: color, weight: weight, dashArray: dashArray }).addTo(routeLayer);
         });
 
-        // Fastest route-ah blue dashed line-la kaattu
+        // Fastest route-ah blue dashed line-la kaattu (Ithu vera color-la irukkum)
         const fastest = routes.reduce((prev, curr) => (prev.minutes < curr.minutes) ? prev : curr);
         L.polyline(fastest.points, { color: "blue", weight: 5, dashArray: "8 8" }).addTo(routeLayer);
 
