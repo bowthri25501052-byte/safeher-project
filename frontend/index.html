@@ -671,7 +671,7 @@
       initializeMap();
       
       // **MUKKIYAM: Map load aana udane, current location-ah edukku**
-      useMyLocation(); 
+      // useMyLocation(); // Ithu remove pannitten
     }
 
     // =====================================================
@@ -1059,7 +1059,7 @@
         navigator.geolocation.getCurrentPosition(
           position => resolve({ lat: position.coords.latitude, lng: position.coords.longitude }),
           error => reject(error),
-          { enableHighAccuracy: true, timeout: 10000 }
+          { enableHighAccuracy: true, timeout: 30000 } // **Timeout 30 seconds-ku maathunga**
         );
       });
     }
