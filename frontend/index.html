@@ -812,8 +812,8 @@
       const message = "Check out my route on SAFEHER: " + link;
       const whatsappLink = "https://wa.me/" + userNumber + "?text=" + encodeURIComponent(message);
       
-      // **MUKKIYAM: Direct-ah WhatsApp open aagum**
-      window.location.href = whatsappLink;
+      // **MUKKIYAM: Puthu tab-la WhatsApp open aagum**
+      window.open(whatsappLink, "_blank");
       
       // User-ku link-ah kaattu
       document.getElementById("info").innerHTML = '<i class="fas fa-check-circle" style="color:green;"></i> Route shared on WhatsApp!<br><small>' + link + '</small>';
@@ -1135,8 +1135,8 @@
           </a>
         `;
         
-        // **MUKKIYAM: Direct-ah WhatsApp open aagum**
-        window.location.href = whatsappLink;
+        // **MUKKIYAM: Puthu tab-la WhatsApp open aagum**
+        window.open(whatsappLink, "_blank");
         
       } else {
         sosResult.innerText = "Could not get location. Allow location access.";
@@ -1190,8 +1190,8 @@
         </a>
       `;
       
-      // **MUKKIYAM: Direct-ah WhatsApp open aagum**
-      window.location.href = whatsappLink;
+      // **MUKKIYAM: Puthu tab-la WhatsApp open aagum**
+      window.open(whatsappLink, "_blank");
 
       watchId = navigator.geolocation.watchPosition(
         position => {
