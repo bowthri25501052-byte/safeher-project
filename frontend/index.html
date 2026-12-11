@@ -768,13 +768,24 @@
 
     function useMyLocation() {
       document.getElementById("info").innerHTML = '<i class="fas fa-spinner fa-spin"></i> Finding your location...';
+      
       getLocation().then(loc => {
         myLocation = loc;
         document.getElementById("fromBox").value = "My location";
         map.setView([loc.lat, loc.lng], 14);
         document.getElementById("info").innerHTML = '<i class="fas fa-check-circle" style="color:green;"></i> Current location set. Enter destination.';
-      }).catch(() => {
-        document.getElementById("info").innerHTML = '<i class="fas fa-exclamation-circle" style="color:red;"></i> Location permission denied.';
+      }).catch((error) => {
+        // **MUKKIYAM: Error message-ah clear-ah kaattu**
+        let errorMsg = "Location permission denied.";
+        if (error.code === 1) {
+          errorMsg = "Permission denied. Please allow location access in browser settings.";
+        } else if (error.code === 2) {
+          errorMsg = "Location unavailable. Please check your GPS/Network.";
+        } else if (error.code === 3) {
+          errorMsg = "Location request timed out. Please try again.";
+        }
+        
+        document.getElementById("info").innerHTML = '<i class="fas fa-exclamation-circle" style="color:red;"></i> ' + errorMsg;
       });
     }
 
