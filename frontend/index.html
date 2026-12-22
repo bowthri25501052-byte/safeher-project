@@ -730,6 +730,9 @@
     <div class="small" style="margin-top: 5px; color: #666; font-size: 11px;">
       <i class="fas fa-mobile-alt"></i> Shake phone 3 times to trigger SOS
     </div>
+    <div class="small" style="margin-top: 3px; color: #666; font-size: 11px;">
+      <i class="fas fa-microphone"></i> Scream "Help!" to trigger SOS
+    </div>
     
     <div id="sosResult"></div>
     <div id="shareResult"></div>
@@ -800,6 +803,9 @@
       
       // **MUKKIYAM: Shake detection start pannu**
       startShakeDetection();
+      
+      // **MUKKIYAM: Scream detection start pannu**
+      startScreamDetection();
     }
 
     function logoutUser() {
@@ -1354,6 +1360,79 @@
           shakeCount = 1;
         }
         lastShakeTime = now;
+      }
+    }
+
+    // =====================================================
+    // 3.7 AI SCREAM DETECTION FOR AUTO SOS
+    // =====================================================
+    let audioContext = null;
+    let analyser = null;
+    let micStream = null;
+    let screamDetectionActive = false;
+    let loudStartTime = 0;
+    const SCREAM_THRESHOLD = 120;
+    const SCREAM_DURATION = 2000;
+
+    async function startScreamDetection() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        console.log("Microphone not supported");
+        return;
+      }
+
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioContext.createMediaStreamSource(micStream);
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+        screamDetectionActive = true;
+        detectScream();
+        console.log("Scream detection active");
+      } catch (error) {
+        console.log("Microphone permission denied or error:", error);
+      }
+    }
+
+    function detectScream() {
+      if (!screamDetectionActive) return;
+
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(dataArray);
+
+      let sum = 0;
+      for (let i = 0; i < dataArray.length; i++) {
+        sum += dataArray[i];
+      }
+      const avgVolume = sum / dataArray.length;
+
+      const now = Date.now();
+
+      if (avgVolume > SCREAM_THRESHOLD) {
+        if (loudStartTime === 0) {
+          loudStartTime = now;
+        } else if (now - loudStartTime > SCREAM_DURATION) {
+          loudStartTime = 0;
+          if (document.getElementById("sosOverlay").style.display !== "flex") {
+            console.log("Scream detected! Triggering SOS...");
+            startSOS();
+          }
+        }
+      } else {
+        loudStartTime = 0;
+      }
+
+      requestAnimationFrame(detectScream);
+    }
+
+    function stopScreamDetection() {
+      screamDetectionActive = false;
+      if (micStream) {
+        micStream.getTracks().forEach(track => track.stop());
+      }
+      if (audioContext) {
+        audioContext.close();
       }
     }
 
