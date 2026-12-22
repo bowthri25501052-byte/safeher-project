@@ -19,19 +19,20 @@
   
   <style>
     :root {
-      --primary: #6a1b9a;
-      --primary-light: #9c27b0;
-      --primary-dark: #4a148c;
-      --secondary: #ff4081;
-      --danger: #d32f2f;
-      --success: #25d366;
-      --bg-dark: #1e1e2f;
-      --bg-panel: rgba(255, 255, 255, 0.95);
-      --text-main: #333;
-      --text-light: #666;
-      --shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
-      --radius: 16px;
-      --transition: all 0.3s ease;
+      --navy: #0a2540;
+      --navy-light: #163a5f;
+      --navy-dark: #06182c;
+      --white: #ffffff;
+      --off-white: #f4f7fa;
+      --gray-light: #e6edf3;
+      --gray-mid: #8b9bb0;
+      --text-main: #0a2540;
+      --text-light: #5a6b80;
+      --danger: #c62828;
+      --success: #2e7d32;
+      --shadow: 0 8px 30px rgba(10, 37, 64, 0.12);
+      --radius: 14px;
+      --transition: all 0.25s ease;
     }
 
     * {
@@ -42,7 +43,7 @@
     }
 
     body {
-      background-color: #f0f2f5;
+      background-color: var(--off-white);
       color: var(--text-main);
       overflow: hidden;
       transition: var(--transition);
@@ -50,34 +51,31 @@
 
     /* ===== DARK MODE ===== */
     body.dark-mode {
-      --bg-panel: rgba(30, 30, 47, 0.95);
-      --text-main: #f0f0f0;
-      --text-light: #bbb;
-      background-color: #121212;
+      --bg-panel: rgba(10, 37, 64, 0.96);
+      --text-main: #e6edf3;
+      --text-light: #8b9bb0;
+      background-color: #06182c;
     }
 
     body.dark-mode .input-row,
-    body.dark-mode .reg-card input {
-      background: #2a2a3a;
-      border-color: #444;
-      color: white;
+    body.dark-mode .reg-card input,
+    body.dark-mode .timer-input-row input {
+      background: #163a5f;
+      border-color: #1e4a75;
+      color: #ffffff;
     }
 
     body.dark-mode .reg-card {
-      background: rgba(30, 30, 47, 0.95);
-    }
-
-    body.dark-mode .checkbox-label {
-      color: #f0f0f0;
+      background: #0a2540;
     }
 
     body.dark-mode .btn-icon {
-      background: #333;
-      color: #f0f0f0;
+      background: #163a5f;
+      color: #e6edf3;
     }
 
     body.dark-mode #info {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.06);
     }
 
     /* ===== REGISTRATION FORM ===== */
@@ -86,22 +84,21 @@
       position: fixed;
       inset: 0;
       z-index: 5000;
-      background: linear-gradient(135deg, #6a1b9a 0%, #4a148c 100%);
+      background: var(--navy);
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
 
     .reg-card {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
+      background: var(--white);
       padding: 40px 30px;
       border-radius: var(--radius);
-      box-shadow: var(--shadow);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
       width: 100%;
       max-width: 400px;
       text-align: center;
-      animation: slideUp 0.5s ease;
+      animation: slideUp 0.4s ease;
     }
 
     @keyframes slideUp {
@@ -110,7 +107,7 @@
     }
 
     .reg-card h2 {
-      color: var(--primary);
+      color: var(--navy);
       margin-bottom: 8px;
       font-weight: 700;
       font-size: 24px;
@@ -132,32 +129,32 @@
       left: 15px;
       top: 50%;
       transform: translateY(-50%);
-      color: var(--primary-light);
+      color: var(--navy);
       font-size: 16px;
     }
 
     .reg-card input {
       width: 100%;
       padding: 14px 14px 14px 45px;
-      border: 1px solid #ddd;
+      border: 1px solid var(--gray-light);
       border-radius: 10px;
       font-size: 14px;
       transition: var(--transition);
-      background: #f9f9f9;
+      background: var(--off-white);
     }
 
     .reg-card input:focus {
       outline: none;
-      border-color: var(--primary);
-      background: #fff;
-      box-shadow: 0 0 0 3px rgba(106, 27, 154, 0.1);
+      border-color: var(--navy);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(10, 37, 64, 0.1);
     }
 
     .reg-card button {
       width: 100%;
       padding: 14px;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: white;
+      background: var(--navy);
+      color: var(--white);
       border: none;
       border-radius: 10px;
       font-size: 16px;
@@ -165,12 +162,11 @@
       cursor: pointer;
       transition: var(--transition);
       margin-top: 10px;
-      box-shadow: 0 4px 15px rgba(106, 27, 154, 0.3);
     }
 
     .reg-card button:hover {
+      background: var(--navy-light);
       transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(106, 27, 154, 0.4);
     }
 
     /* ===== MAP ===== */
@@ -187,17 +183,21 @@
       top: 20px;
       left: 20px;
       z-index: 1000;
-      background: var(--bg-panel);
-      backdrop-filter: blur(15px);
+      background: var(--white);
       padding: 20px;
       border-radius: var(--radius);
       width: 340px;
       box-shadow: var(--shadow);
       display: none;
-      animation: fadeIn 0.5s ease;
-      border: 1px solid rgba(255, 255, 255, 0.3);
+      animation: fadeIn 0.4s ease;
+      border: 1px solid var(--gray-light);
       max-height: calc(100vh - 40px);
       overflow-y: auto;
+    }
+
+    body.dark-mode #panel {
+      background: var(--bg-panel);
+      border-color: #1e4a75;
     }
 
     @keyframes fadeIn {
@@ -214,21 +214,26 @@
 
     .brand-header i {
       font-size: 24px;
-      color: var(--primary);
+      color: var(--navy);
     }
 
     .brand-header h1 {
       font-size: 22px;
       font-weight: 700;
-      color: var(--primary);
+      color: var(--navy);
       letter-spacing: 1px;
+    }
+
+    body.dark-mode .brand-header h1,
+    body.dark-mode .brand-header i {
+      color: var(--white);
     }
 
     .input-row {
       display: flex;
       align-items: center;
-      background: #fff;
-      border: 1px solid #e0e0e0;
+      background: var(--off-white);
+      border: 1px solid var(--gray-light);
       border-radius: 10px;
       padding: 5px 10px;
       margin-bottom: 10px;
@@ -236,12 +241,12 @@
     }
 
     .input-row:focus-within {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(106, 27, 154, 0.1);
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(10, 37, 64, 0.08);
     }
 
     .input-row i {
-      color: var(--primary-light);
+      color: var(--navy);
       font-size: 14px;
       margin-right: 8px;
     }
@@ -253,6 +258,7 @@
       width: 100%;
       font-size: 13px;
       background: transparent;
+      color: var(--text-main);
     }
 
     .btn-group {
@@ -276,26 +282,25 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: white;
+      background: var(--navy);
+      color: var(--white);
       flex: 1;
-      box-shadow: 0 4px 10px rgba(106, 27, 154, 0.2);
     }
 
     .btn-primary:hover {
+      background: var(--navy-light);
       transform: translateY(-2px);
-      box-shadow: 0 6px 15px rgba(106, 27, 154, 0.3);
     }
 
     .btn-icon {
-      background: #f0f0f0;
-      color: var(--primary);
+      background: var(--gray-light);
+      color: var(--navy);
       width: 45px;
       padding: 12px;
     }
 
     .btn-icon:hover {
-      background: #e0e0e0;
+      background: #d8e2ec;
       transform: translateY(-2px);
     }
 
@@ -305,7 +310,7 @@
       margin-bottom: 15px;
       line-height: 1.5;
       padding: 10px;
-      background: rgba(106, 27, 154, 0.05);
+      background: var(--off-white);
       border-radius: 8px;
     }
 
@@ -320,7 +325,7 @@
     }
 
     .section-title i {
-      color: var(--danger);
+      color: var(--navy);
     }
 
     .sos-row {
@@ -330,49 +335,40 @@
     }
 
     .btn-sos {
-      background: linear-gradient(135deg, #e53935 0%, #d32f2f 100%);
-      color: white;
+      background: var(--danger);
+      color: var(--white);
       flex: 1;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
-      padding: 15px;
-      box-shadow: 0 4px 15px rgba(211, 47, 47, 0.3);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.4); }
-      70% { box-shadow: 0 0 0 10px rgba(211, 47, 47, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0); }
+      padding: 14px;
     }
 
     .btn-sos:hover {
+      background: #b71c1c;
       transform: scale(1.02);
     }
 
     .btn-share {
-      background: #1976d2;
-      color: white;
+      background: var(--navy-light);
+      color: var(--white);
       flex: 1;
       font-size: 13px;
-      box-shadow: 0 4px 10px rgba(25, 118, 210, 0.2);
     }
 
     .btn-share:hover {
-      background: #1565c0;
+      background: var(--navy);
       transform: translateY(-2px);
     }
 
     .btn-fake {
-      background: #ff9800;
-      color: white;
+      background: var(--navy);
+      color: var(--white);
       flex: 1;
       font-size: 13px;
-      box-shadow: 0 4px 10px rgba(255, 152, 0, 0.2);
     }
 
     .btn-fake:hover {
-      background: #fb8c00;
+      background: var(--navy-light);
       transform: translateY(-2px);
     }
 
@@ -390,12 +386,13 @@
       padding: 8px 12px;
       margin: 4px 4px 4px 0;
       border-radius: 8px;
-      color: white;
+      color: var(--white);
       text-decoration: none;
       font-size: 12px;
       font-weight: 500;
       transition: var(--transition);
       gap: 6px;
+      background: var(--navy);
     }
 
     .linkbtn:hover {
@@ -422,13 +419,13 @@
     }
 
     .checkbox-label:hover {
-      background: rgba(106, 27, 154, 0.05);
+      background: var(--off-white);
     }
 
     .checkbox-label input[type="checkbox"] {
       width: 16px;
       height: 16px;
-      accent-color: var(--primary);
+      accent-color: var(--navy);
       cursor: pointer;
     }
 
@@ -438,14 +435,13 @@
       position: fixed;
       inset: 0;
       z-index: 3000;
-      background: rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(5px);
+      background: rgba(10, 37, 64, 0.85);
       align-items: center;
       justify-content: center;
     }
 
     .sos-overlay-box {
-      background: white;
+      background: var(--white);
       padding: 40px;
       border-radius: 20px;
       text-align: center;
@@ -471,13 +467,6 @@
       color: var(--danger);
       display: block;
       margin: 10px 0;
-      animation: countdownPulse 1s infinite;
-    }
-
-    @keyframes countdownPulse {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.1); }
-      100% { transform: scale(1); }
     }
 
     .sos-overlay-box p {
@@ -488,8 +477,8 @@
 
     .sos-overlay-box button {
       padding: 12px 30px;
-      background: #666;
-      color: white;
+      background: var(--navy);
+      color: var(--white);
       border: none;
       border-radius: 10px;
       font-size: 14px;
@@ -499,7 +488,7 @@
     }
 
     .sos-overlay-box button:hover {
-      background: #444;
+      background: var(--navy-light);
     }
 
     /* ===== FAKE CALL OVERLAY ===== */
@@ -508,11 +497,11 @@
       position: fixed;
       inset: 0;
       z-index: 4000;
-      background: linear-gradient(135deg, #1e1e2f 0%, #0d0d15 100%);
+      background: var(--navy-dark);
       align-items: center;
       justify-content: center;
       flex-direction: column;
-      color: white;
+      color: var(--white);
     }
 
     .fake-call-box {
@@ -524,14 +513,13 @@
       width: 100px;
       height: 100px;
       border-radius: 50%;
-      background: var(--primary);
+      background: var(--navy-light);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 40px;
-      color: white;
+      color: var(--white);
       margin: 0 auto 20px;
-      animation: pulse 1.5s infinite;
     }
 
     .caller-name {
@@ -542,7 +530,7 @@
 
     .caller-status {
       font-size: 14px;
-      color: #aaa;
+      color: var(--gray-mid);
       margin-bottom: 40px;
     }
 
@@ -559,7 +547,7 @@
       border: none;
       cursor: pointer;
       font-size: 24px;
-      color: white;
+      color: var(--white);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -567,7 +555,7 @@
     }
 
     .call-decline {
-      background: #d32f2f;
+      background: var(--danger);
     }
 
     .call-decline:hover {
@@ -576,11 +564,11 @@
     }
 
     .call-answer {
-      background: #25d366;
+      background: var(--success);
     }
 
     .call-answer:hover {
-      background: #1da851;
+      background: #1b5e20;
       transform: scale(1.1);
     }
 
@@ -595,17 +583,19 @@
     .timer-input-row input {
       width: 80px;
       padding: 10px;
-      border: 1px solid #ddd;
+      border: 1px solid var(--gray-light);
       border-radius: 8px;
       font-size: 13px;
       text-align: center;
+      background: var(--off-white);
+      color: var(--text-main);
     }
 
     .timer-input-row button {
       flex: 1;
       padding: 10px;
-      background: #1976d2;
-      color: white;
+      background: var(--navy);
+      color: var(--white);
       border: none;
       border-radius: 8px;
       font-size: 13px;
@@ -615,14 +605,18 @@
     }
 
     .timer-input-row button:hover {
-      background: #1565c0;
+      background: var(--navy-light);
     }
 
     #timerStatus {
       font-size: 12px;
-      color: #1976d2;
+      color: var(--navy);
       margin-top: 5px;
       font-weight: 600;
+    }
+
+    body.dark-mode #timerStatus {
+      color: #e6edf3;
     }
 
     /* ===== LEAFLET MAP CUSTOMIZATION ===== */
@@ -636,16 +630,6 @@
       font-size: 13px;
     }
 
-    .user-location-marker {
-      animation: markerPulse 2s infinite;
-    }
-
-    @keyframes markerPulse {
-      0% { box-shadow: 0 0 0 0 rgba(66, 133, 244, 0.5); }
-      70% { box-shadow: 0 0 0 15px rgba(66, 133, 244, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(66, 133, 244, 0); }
-    }
-
     /* ===== SCROLLBAR ===== */
     #panel::-webkit-scrollbar {
       width: 6px;
@@ -657,7 +641,7 @@
     }
 
     #panel::-webkit-scrollbar-thumb {
-      background: var(--primary-light);
+      background: var(--navy);
       border-radius: 10px;
     }
 
@@ -751,10 +735,10 @@
     <div class="brand-header">
       <i class="fas fa-shield-alt"></i>
       <h1>SAFEHER</h1>
-      <button onclick="toggleDarkMode()" style="margin-left: auto; background: #333; color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 11px;">
+      <button onclick="toggleDarkMode()" style="margin-left: auto; background: var(--navy); color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 11px;">
         <i class="fas fa-moon"></i>
       </button>
-      <button onclick="logoutUser()" style="background: #d32f2f; color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 11px;">
+      <button onclick="logoutUser()" style="background: var(--danger); color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 11px;">
         <i class="fas fa-sign-out-alt"></i>
       </button>
     </div>
@@ -806,10 +790,10 @@
       </button>
     </div>
 
-    <div class="small" style="margin-top: 5px; color: #666; font-size: 11px;">
+    <div class="small" style="margin-top: 5px; color: var(--text-light); font-size: 11px;">
       <i class="fas fa-mobile-alt"></i> Shake phone 3 times to trigger SOS
     </div>
-    <div class="small" style="margin-top: 3px; color: #666; font-size: 11px;">
+    <div class="small" style="margin-top: 3px; color: var(--text-light); font-size: 11px;">
       <i class="fas fa-microphone"></i> Scream "Help!" to trigger SOS
     </div>
     
@@ -854,7 +838,7 @@
       </label>
       <label class="checkbox-label">
         <input type="checkbox" id="chkPolice" /> 
-        <i class="fas fa-shield-alt" style="color: blue;"></i> Police Stations
+        <i class="fas fa-shield-alt" style="color: navy;"></i> Police Stations
       </label>
       <label class="checkbox-label">
         <input type="checkbox" id="chkHospital" /> 
@@ -881,7 +865,6 @@
       }
       processOfflineQueue();
 
-      // **MUKKIYAM: Dark mode state restore**
       if (localStorage.getItem('safeher_dark_mode') === 'true') {
         document.body.classList.add('dark-mode');
       }
@@ -926,7 +909,6 @@
       }
     }
 
-    // ===== DARK MODE =====
     function toggleDarkMode() {
       document.body.classList.toggle('dark-mode');
       const isDark = document.body.classList.contains('dark-mode');
@@ -941,7 +923,6 @@
     let myLocation = null;
     let selectedPlace = null;
     let placesPromise = null;
-    
     let liveTrackWatchId = null;
     let userMarker = null;
 
@@ -1006,7 +987,6 @@
       return L.divIcon({ html: emoji, className: "emoji-icon", iconSize: [26, 26] });
     }
 
-    // ---------- PLACE SEARCH & ROUTING ----------
     async function geocode(text) {
       const url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=" + encodeURIComponent(text);
       const response = await fetch(url);
@@ -1234,7 +1214,7 @@
       }
 
       const userIcon = L.divIcon({
-        html: '<div style="background:#4285F4; border:3px solid white; border-radius:50%; width:20px; height:20px; box-shadow:0 0 10px rgba(0,0,0,0.5);"></div>',
+        html: '<div style="background:#0a2540; border:3px solid white; border-radius:50%; width:20px; height:20px; box-shadow:0 0 10px rgba(0,0,0,0.4);"></div>',
         className: 'user-location-marker',
         iconSize: [20, 20],
         iconAnchor: [10, 10]
@@ -1414,7 +1394,7 @@
         } catch (error) {}
         
         sosLayer.clearLayers();
-        L.circleMarker([loc.lat, loc.lng], { radius: 10, color: "white", weight: 3, fillColor: "#d32f2f", fillOpacity: 1 }).addTo(sosLayer).bindPopup("SOS location").openPopup();
+        L.circleMarker([loc.lat, loc.lng], { radius: 10, color: "white", weight: 3, fillColor: "#0a2540", fillOpacity: 1 }).addTo(sosLayer).bindPopup("SOS location").openPopup();
         map.setView([loc.lat, loc.lng], 16);
 
         const mapsLink = "https://www.google.com/maps?q=" + loc.lat + "," + loc.lng;
@@ -1422,12 +1402,12 @@
         const whatsappLink = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
 
         sosResult.innerHTML = `
-          <b style="color:red;">SOS Ready!</b><br>
-          <a class="linkbtn" style="background:#25d366; font-size:16px; padding:10px 15px; margin-top:10px;" target="_blank" href="${whatsappLink}">
+          <b style="color:var(--danger);">SOS Ready!</b><br>
+          <a class="linkbtn" style="background:#2e7d32; font-size:14px; padding:10px 15px; margin-top:10px;" target="_blank" href="${whatsappLink}">
             Send WhatsApp Message
           </a>
           <br><br>
-          <a class="linkbtn" style="background:#d32f2f; font-size:16px; padding:10px 15px;" href="tel:+${number}">
+          <a class="linkbtn" style="background:var(--danger); font-size:14px; padding:10px 15px;" href="tel:+${number}">
             📞 Call Guardian Now
           </a>
         `;
@@ -1733,7 +1713,7 @@
       shareResult.innerHTML = `
         <b>Sharing is on.</b> Send this link to someone you trust:<br>
         <a href="${link}" target="_blank">${link}</a><br><br>
-        <a class="linkbtn" style="background:#25d366; font-size:16px; padding:10px 15px;" target="_blank" href="${whatsappLink}">
+        <a class="linkbtn" style="background:#2e7d32; font-size:14px; padding:10px 15px;" target="_blank" href="${whatsappLink}">
           Send on WhatsApp
         </a>
       `;
