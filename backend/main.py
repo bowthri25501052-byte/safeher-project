@@ -50,6 +50,8 @@ def build_database_if_needed():
     cur.execute("""CREATE TABLE IF NOT EXISTS areas (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, lat REAL, lng REAL)""")
     cur.execute("""CREATE TABLE IF NOT EXISTS crimes (id INTEGER PRIMARY KEY AUTOINCREMENT, area_id INTEGER, crime_type TEXT, crime_date TEXT)""")
     cur.execute("""CREATE TABLE IF NOT EXISTS sos_events (id INTEGER PRIMARY KEY AUTOINCREMENT, lat REAL, lng REAL, note TEXT, created_at TEXT)""")
+    # **MUKKIYAM: Reports table create pannu**
+    cur.execute("""CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, lat REAL, lng REAL, description TEXT, created_at TEXT)""")
 
     area_count = cur.execute("SELECT COUNT(*) FROM areas").fetchone()[0]
     if area_count == 0:
@@ -78,6 +80,11 @@ class CallIn(BaseModel):
     to: str
     lat: Optional[float] = None
     lng: Optional[float] = None
+
+class ReportIn(BaseModel):
+    lat: float
+    lng: float
+    description: str
 
 def recency_factor(crime_date_text):
     crime_date = datetime.strptime(crime_date_text, "%Y-%m-%d").date()
@@ -167,6 +174,26 @@ def sos_sms(data: CallIn):
     
     result = send_fast2sms(digits, message)
     return {"status": "sms_sent", "response": result}
+
+# ---------- Community Incident Reporting ----------
+@app.post("/report")
+def submit_report(data: ReportIn):
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute(
+        "INSERT INTO reports (lat, lng, description, created_at) VALUES (?, ?, ?, ?)",
+        (data.lat, data.lng, data.description, datetime.now().isoformat(timespec="seconds")),
+    )
+    conn.commit()
+    conn.close()
+    return {"status": "reported"}
+
+@app.get("/reports")
+def list_reports():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute("SELECT * FROM reports ORDER BY id DESC LIMIT 100").fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
 
 # ---------- Live location sharing ----------
 SHARES = {}
