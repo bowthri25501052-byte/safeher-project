@@ -726,6 +726,10 @@
         <i class="fas fa-phone-volume"></i> Fake Call (Escape)
       </button>
     </div>
+
+    <div class="small" style="margin-top: 5px; color: #666; font-size: 11px;">
+      <i class="fas fa-mobile-alt"></i> Shake phone 3 times to trigger SOS
+    </div>
     
     <div id="sosResult"></div>
     <div id="shareResult"></div>
@@ -793,6 +797,9 @@
       
       // **MUKKIYAM: Map load aana udane, current location-ah edukku**
       useMyLocation(); 
+      
+      // **MUKKIYAM: Shake detection start pannu**
+      startShakeDetection();
     }
 
     function logoutUser() {
@@ -916,7 +923,6 @@
       });
     }
 
-    // **MUKKIYAM: Share Route to User's Own WhatsApp**
     function shareLink() {
       const toBox = document.getElementById("toBox");
       if (!toBox.value.trim()) {
@@ -1266,7 +1272,6 @@
       const overlay = document.getElementById("fakeCallOverlay");
       overlay.style.display = "flex";
 
-      // Create a simple ringtone using Web Audio API
       try {
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         function playRing() {
@@ -1298,6 +1303,58 @@
     function answerFakeCall() {
       endFakeCall();
       alert("Fake call answered. You can pretend to talk!");
+    }
+
+    // =====================================================
+    // 3.6 SHAKE DETECTION FOR AUTO SOS
+    // =====================================================
+    let shakeCount = 0;
+    let lastShakeTime = 0;
+    const SHAKE_THRESHOLD = 15;
+    const SHAKE_WINDOW = 2000;
+
+    function startShakeDetection() {
+      if (typeof DeviceMotionEvent === "undefined") {
+        console.log("Shake detection not supported on this device");
+        return;
+      }
+
+      if (typeof DeviceMotionEvent.requestPermission === "function") {
+        DeviceMotionEvent.requestPermission()
+          .then(response => {
+            if (response === "granted") {
+              window.addEventListener("devicemotion", handleShake);
+            } else {
+              console.log("Shake detection permission denied");
+            }
+          })
+          .catch(console.error);
+      } else {
+        window.addEventListener("devicemotion", handleShake);
+      }
+    }
+
+    function handleShake(event) {
+      const acc = event.accelerationIncludingGravity;
+      if (!acc) return;
+
+      const magnitude = Math.sqrt(acc.x * acc.x + acc.y * acc.y + acc.z * acc.z);
+
+      if (magnitude > SHAKE_THRESHOLD) {
+        const now = Date.now();
+        if (now - lastShakeTime < SHAKE_WINDOW) {
+          shakeCount++;
+          if (shakeCount >= 3) {
+            shakeCount = 0;
+            if (document.getElementById("sosOverlay").style.display !== "flex") {
+              startSOS();
+            }
+          }
+        } else {
+          shakeCount = 1;
+        }
+        lastShakeTime = now;
+      }
     }
 
     // =====================================================
