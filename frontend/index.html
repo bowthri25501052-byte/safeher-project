@@ -707,15 +707,7 @@
       </div>
       <div class="input-group">
         <i class="fas fa-user-shield"></i>
-        <input type="text" id="regGuardian" placeholder="Guardian Number 1 (919876543210)" />
-      </div>
-      <div class="input-group">
-        <i class="fas fa-user-shield"></i>
-        <input type="text" id="regGuardian2" placeholder="Guardian Number 2 (optional)" />
-      </div>
-      <div class="input-group">
-        <i class="fas fa-user-shield"></i>
-        <input type="text" id="regGuardian3" placeholder="Guardian Number 3 (optional)" />
+        <input type="text" id="regGuardian" placeholder="Guardian Number (919876543210)" />
       </div>
       
       <button onclick="saveRegistration()">
@@ -899,11 +891,9 @@
       const firstName = document.getElementById('regFirstName').value.trim();
       const userMobile = document.getElementById('regUserMobile').value.trim();
       const guardian = document.getElementById('regGuardian').value.trim();
-      const guardian2 = document.getElementById('regGuardian2').value.trim();
-      const guardian3 = document.getElementById('regGuardian3').value.trim();
 
       if (!firstName || !userMobile || !guardian) {
-        alert("Please fill at least First Name, Your Mobile Number, and Guardian Number 1.");
+        alert("Please fill at least First Name, Your Mobile Number, and Guardian Number.");
         return;
       }
       const userData = {
@@ -912,9 +902,7 @@
         userMobile: userMobile,
         age: document.getElementById('regAge').value.trim(),
         profession: document.getElementById('regProfession').value.trim(),
-        guardian: guardian,
-        guardian2: guardian2,
-        guardian3: guardian3
+        guardian: guardian
       };
       localStorage.setItem('safeher_user', JSON.stringify(userData));
       showMapInterface();
@@ -1000,7 +988,6 @@
       setupCheckbox("chkHospital", hospitalLayer, true);
       setupCheckbox("chkReports", reportsLayer, false);
 
-      // **MUKKIYAM: Load incident reports**
       loadReports();
     }
 
@@ -1386,17 +1373,9 @@
       });
     }
 
-    function getContactNumbers() {
-      const userData = JSON.parse(localStorage.getItem('safeher_user'));
-      if (!userData) return [];
-      return [userData.guardian, userData.guardian2, userData.guardian3]
-        .filter(n => n && n.trim() !== "")
-        .map(n => n.replace(/\D/g, ""));
-    }
-
     function getContactNumber() {
-      const numbers = getContactNumbers();
-      return numbers.length > 0 ? numbers[0] : "";
+      const userData = JSON.parse(localStorage.getItem('safeher_user'));
+      return userData ? userData.guardian.replace(/\D/g, "") : "";
     }
 
     let sosTimer = null;
@@ -1425,7 +1404,7 @@
     async function sendSOS() {
       const sosResult = document.getElementById("sosResult");
       sosResult.innerText = "Getting your location...";
-      const numbers = getContactNumbers();
+      const number = getContactNumber();
       let loc = null;
       try { loc = await getLocation(); } catch (error) {}
 
@@ -1440,29 +1419,25 @@
 
         const mapsLink = "https://www.google.com/maps?q=" + loc.lat + "," + loc.lng;
         const message = "EMERGENCY! I need help. My live location: " + mapsLink;
+        const whatsappLink = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
 
-        let buttonsHtml = "";
-        numbers.forEach(number => {
-          const whatsappLink = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
-          buttonsHtml += `<a class="linkbtn" style="background:#25d366; font-size:14px; padding:10px 15px; margin-top:5px;" target="_blank" href="${whatsappLink}">WhatsApp ${number.slice(-4)}</a> `;
-        });
-
-        if (numbers.length > 0) {
-          buttonsHtml += `<br><br><a class="linkbtn" style="background:#d32f2f; font-size:14px; padding:10px 15px;" href="tel:+${numbers[0]}">📞 Call Guardian Now</a>`;
-        }
-
-        sosResult.innerHTML = `<b style="color:red;">SOS Ready!</b><br>` + buttonsHtml;
+        sosResult.innerHTML = `
+          <b style="color:red;">SOS Ready!</b><br>
+          <a class="linkbtn" style="background:#25d366; font-size:16px; padding:10px 15px; margin-top:10px;" target="_blank" href="${whatsappLink}">
+            Send WhatsApp Message
+          </a>
+          <br><br>
+          <a class="linkbtn" style="background:#d32f2f; font-size:16px; padding:10px 15px;" href="tel:+${number}">
+            📞 Call Guardian Now
+          </a>
+        `;
         
-        // Open WhatsApp for all guardians
-        numbers.forEach(number => {
-          const whatsappLink = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
-          window.open(whatsappLink, "_blank");
-        });
+        window.open(whatsappLink, "_blank");
         
       } else {
         sosResult.innerText = "Could not get location. Allow location access.";
         if (!navigator.onLine) {
-          queueOfflineSOS(getContactNumber());
+          queueOfflineSOS(number);
         }
       }
     }
